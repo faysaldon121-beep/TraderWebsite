@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-blue-500 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10;
+  }
+  .btn-xs {
+    @apply rounded-lg px-3 py-1.5 text-xs;
+  }
+
+  /* Forms */
+  .input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+  }
+
+  /* Badges & chips */
+  .badge-sale {
+    @apply absolute left-3 top-3 z-10 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-md;
+  }
+  .badge-out {
+    @apply absolute right-3 top-3 z-10 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-white shadow-md;
+  }
+  .status-chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold;
+  }
+  .chip-pending {
+    @apply border-amber-200 bg-amber-50 text-amber-700;
+  }
+  .chip-confirmed {
+    @apply border-blue-200 bg-blue-50 text-blue-700;
+  }
+  .chip-delivered {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-700;
+  }
+  .chip-cancelled {
+    @apply border-red-200 bg-red-50 text-red-700;
+  }
+
+  /* Qty stepper (shared: cart, product page) */
+  .qty-stepper {
+    @apply inline-flex items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+  .qty-stepper button {
+    @apply w-10 bg-white text-lg font-semibold text-slate-700 transition hover:bg-blue-50;
+  }
+  .qty-stepper input {
+    @apply w-14 border-x border-slate-200 text-center text-sm font-bold text-slate-900 focus:outline-none;
+  }
+
+  /* Skip link */
+  .skip-link {
+    @apply absolute left-0 top-0 z-[100] -translate-y-full rounded-br-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition focus:translate-y-0;
+  }
+}
