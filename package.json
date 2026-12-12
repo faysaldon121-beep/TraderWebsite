@@ -1,0 +1,26 @@
+{
+  "name": "almasoom-trader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secure high-performance e-commerce system for Al Masoom Trader (PC hardware, Pakistan)",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "22.10.5",
+    "@types/react": "19.0.4",
+    "@types/react-dom": "19.0.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.7.3"
+  }
+}

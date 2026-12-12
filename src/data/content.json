@@ -1,0 +1,33 @@
+{
+  "business": {
+    "name": "Al Masoom Trader",
+    "tagline": "Good parts. Straight answers. Help when you need it.",
+    "footerTagline": "Need help choosing? Call or message us before you order.",
+    "paymentMethods": [
+      "Cash on delivery",
+      "Bank transfer"
+    ],
+    "phone": "+92 3007223815",
+    "phoneHref": "tel:+923007223815",
+    "whatsapp": "923007223815",
+    "email": "almasoomtrader1@gmail.com",
+    "city": "Faisalabad",
+    "country": "Pakistan",
+    "freeShippingOver": 5000,
+    "warranty": "1 Year Local Warranty",
+    "returnDays": 14,
+    "socials": {
+      "facebook": "https://facebook.com/almasoomcomputer",
+      "instagram": "https://instagram.com/almasoompc",
+      "tiktok": "https://tiktok.com/@almasoomtrader",
+      "youtube": "https://youtube.com/@almasoomcomputer"
+    }
+  },
+  "pages": {
+    "about": "We're a computer parts shop based in Faisalabad, and we send orders across Pakistan.\n\nLooking for a graphics card, upgrading an older desktop, or putting together a new PC? Browse the catalogue and check the details on each listing. If you're unsure whether something will fit your setup, send us the model of your PC or motherboard and we'll help you check.\n\nDelivery is free on orders over ₨5,000. Warranty and condition vary by item, so take a look at the product page or ask us before ordering.",
+    "contact": "Questions about a part or an order? Call or message us. WhatsApp is usually the quickest way to get an answer.",
+    "privacy": "When you place an order, we ask for your name, phone number and delivery address. Email is optional. We use these details to confirm your order, arrange delivery and get in touch if anything changes.\n\nWe share the delivery details needed with the courier handling your parcel. We don't sell or rent your personal information. Messages you send us are kept so we can follow up and help with your question.\n\nNeed to correct something you sent us? Call or email and we'll help update it.",
+    "returns": "If an item arrives damaged or isn't working, contact us within 24 hours of delivery so we can look into it. Please keep the original packaging and accessories while we review the issue.\n\nWarranty cover depends on the product. Physical damage, burn marks, or damage from incorrect installation or overclocking aren't covered. If a fault is confirmed and a replacement isn't available, we'll arrange a refund by bank transfer or JazzCash/EasyPaisa, usually within 3–5 working days.\n\nWe can't accept change-of-mind returns for opened electronic components. If you're unsure about an item before ordering, ask us first and we'll check the listing with you.",
+    "terms": "Stock and prices can change, especially as hardware prices move. We'll confirm your order before dispatch and get in touch if an item is unavailable or a listing has a pricing mistake.\n\nCash on delivery is available on eligible orders. For larger orders, we may ask for payment by bank transfer before dispatch. We'll confirm the payment and delivery details with you when we confirm the order.\n\nPlease check the product page for the model, condition, specifications and warranty details. Not sure whether a part fits your system? Send us your PC or motherboard model before you order and we'll help check the information we have."
+  }
+}
