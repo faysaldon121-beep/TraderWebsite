@@ -1,0 +1,108 @@
+import PostSchema from "@/components/blog/post-schema";
+import RelatedPosts from "@/components/blog/related-posts";
+
+export const metadata = {
+  title: "Do QR codes expire? The honest answer",
+  description:
+    "Static QR codes never expire. Dynamic ones depend on a subscription you did not print into the code. Here is how each kind dies, and the five questions to ask before you print 5,000 of anything.",
+  alternates: { canonical: "/blog/do-qr-codes-expire" },
+  openGraph: {
+    title: "Do QR codes expire? The honest answer",
+    description: "The code did not expire. The subscription did. How static and dynamic QR codes actually die.",
+  },
+};
+
+<PostSchema
+  title="Do QR codes expire? The honest answer"
+  description="Static QR codes never expire. Dynamic ones depend on a subscription you did not print into the code."
+  slug="do-qr-codes-expire"
+  date="2026-12-19"
+  minutes={6}
+/>
+
+# Do QR codes expire? The honest answer
+
+> The code on your table tent did not expire. **The subscription behind it did.**
+>
+> Those are different failures, they cost different amounts to fix, and only one of them is unavoidable.
+
+## The short answer
+
+- **Static QR codes don't expire.** The data lives inside the pattern itself. No server, no account, no renewal. It works in ten years, offline, even if the company that generated it no longer exists.
+- **Dynamic QR codes expire whenever the company running the redirect decides they do.** The printed pattern contains a short link, so a live service has to answer every scan.
+- **The confusion is deliberate enough to be a category problem.** Most "free" generators hand you a dynamic code during a trial, then switch it off.
+
+## How a static code dies (it usually doesn't)
+
+A static code has no moving parts. The only ways it stops working have nothing to do with expiry:
+
+- **The destination disappears** — you let the domain lapse, or the page moved. The code is fine; the URL is not.
+- **The print is damaged** — a scratched laminate, a coffee ring across the timing pattern.
+- **It was encoded badly** — a Wi-Fi password with an unescaped semicolon, or a vCard with a line break that breaks the parser.
+
+None of those are expiry. All three are avoidable, and the last one is why we decode every payload type in our test suite rather than trusting the library.
+
+## How a dynamic code dies (five ways)
+
+| What happens | What the person scanning sees | How common |
+| --- | --- | --- |
+| Free trial ends | "This code is no longer active" or the vendor's sales page | Very common |
+| Subscription lapses | Same, sometimes after a grace period | Common |
+| Scan cap reached | A paywall page mid-campaign | Common on free tiers |
+| Owner disables it | A custom "paused" page | Intentional |
+| Expiry date passes | "This link has expired" | Usually set by the owner |
+
+The first three are the ones that arrive without warning, months after the printing invoice was paid.
+
+## What the market actually does when you stop paying
+
+Policies below were reported in vendor comparisons checked **December 2026** — the shape of them has been stable for years, but confirm on the vendor's own page before you buy.
+
+| Tool | Free dynamic codes | When you stop paying | Scans capped? |
+| --- | --- | --- | --- |
+| **QRCG** (qr-code-generator.com) | None — 14-day trial | Dynamic codes **deactivate** and point at a service page | 10,000 on entry plan |
+| **Bitly** | 2 per month, with ads | Codes keep scanning | Unlimited scans; **destination edits metered** |
+| **QR Tiger** | 3, 500 scans each | Codes stop when the plan expires | 500 per code on free |
+| **QR.io** | None — 7-day trial | Codes show a "Deactivated" page | Unlimited |
+| **Flowcode** | 2 codes | Codes keep scanning; you can only manage the newest two | Analytics capped |
+| **QRStuff** | 10, 50 scans/month | Free codes **expire after 30 days** | 50/month on free |
+| **QRCodeChimp** | 10, 1,000 scans/month | Extra codes pause on downgrade | 1,000/month total |
+| **Hovercode** | 3, unlimited scans | First 3 stay active | None |
+| **EasyQR** | 3, unlimited scans | They keep redirecting; only *you* can switch them off | None |
+
+Two rows deserve a second look. Flowcode and Hovercode let codes survive a downgrade — that is the honest pattern, and it is rare. If you want the money side of the same table, [the three-year cost of a single code](/blog/what-a-qr-code-subscription-really-costs) ranges from $195 to $1,050. The rest range from "pauses quietly" to "sales page on your restaurant table".
+
+## What a dead code actually costs
+
+A QR code is the cheapest part of the campaign and the most expensive thing to reprint. Before you commit, count what carries the same pattern:
+
+- table tents, menus, window decals
+- packaging, inserts, invoices
+- vehicle livery, signage, business cards
+- anything laminated, painted or welded
+
+> Rule of thumb: **if reprinting is measured in days, do not put a rented redirect in the middle of it.**
+
+For a poster you will reprint next quarter, a dynamic code is fine. For the sign above your door, encode the data itself.
+
+## Five questions before you print 5,000 of anything
+
+1. **Does the destination change more than once a year?** If no, use a static code.
+2. **Does the vendor say "expires" anywhere on the pricing page?** Read the free-tier footnote, not the plan cards.
+3. **What happens to my code if I stop paying?** Find the sentence. If it's absent, assume the worst.
+4. **Are scans or edits capped?** A scan cap is a paywall you discover in public.
+5. **Can I export the design?** If not, you don't own the artwork either.
+
+## Where we land
+
+EasyQR generates static codes **in your browser** — the data never reaches a server, so there is nothing for us to switch off, and no plan that can lapse. Dynamic codes are a different trade: they need our redirect, so we say so plainly. Three are free, scan limits are unlimited, and they keep redirecting unless *you* pause them or delete the code.
+
+That is the whole policy. It fits in a sentence because there is no trial timer hidden behind it.
+
+---
+
+**Try it:** [make a static code that cannot expire](/), or [read how dynamic redirects work](/blog/static-vs-dynamic-qr-codes).
+
+*Sources: vendor pricing and cancellation policies as reported in independent comparisons, checked 4–7 December 2026. Numbers change; the structure of the trade-off does not.*
+
+<RelatedPosts slug="do-qr-codes-expire" />

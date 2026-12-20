@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+build/
+dist/
 .env
 .env.local
 .env*.local
@@ -8,7 +10,9 @@ npm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
-data/orders/*.json
-data/messages/*.json
-!data/orders/.gitkeep
-!data/messages/.gitkeep
+
+# local SQLite database + WAL files
+data/*.db
+data/*.db-wal
+data/*.db-shm
+!data/.gitkeep

@@ -1,88 +1,227 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * EasyQR design system — "ink & paper".
+ *
+ * Constraints (deliberate, documented in docs/design-system.md):
+ *  - No violet/indigo ramp. One accent (#B3400A) used for actions, links and focus only.
+ *  - Warm neutrals instead of cool zinc greys, so surfaces read like paper stock.
+ *  - Serif display face for headings, system sans for UI, mono for payload data.
+ *  - Hairline rules instead of a card around every section; no shadows on cards.
+ *  - 4px spacing base, 44px minimum touch target, visible focus ring at all times.
+ */
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  /* Type: three roles, no fourth. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  --font-mono: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+
+  /* Paper + ink */
+  --color-paper: #faf9f6;
+  --color-card: #ffffff;
+  --color-ink: #16181b;
+  --color-rule: #e5e2d9;
+
+  /* Accent: a single burnt-orange, 5.5:1 on paper. */
+  --color-brand-50: #fdf3ec;
+  --color-brand-100: #fae4d5;
+  --color-brand-200: #f3c8ac;
+  --color-brand-300: #e9a47c;
+  --color-brand-400: #dc7c4b;
+  --color-brand-500: #c4551f;
+  --color-brand-600: #b3400a;
+  --color-brand-700: #8f3307;
+  --color-brand-800: #6e2706;
+  --color-brand-900: #4e1c05;
+  --color-brand: #b3400a;
+
+  /*
+   * Warm neutral ramp, remapped onto Tailwind's `zinc` names.
+   * Existing markup keeps working and inherits the paper tone instead of blue-grey.
+   */
+  --color-zinc-50: #faf9f6;
+  --color-zinc-100: #f2f0ea;
+  --color-zinc-200: #e5e2d9;
+  --color-zinc-300: #d2cec2;
+  --color-zinc-400: #a8a49a;
+  --color-zinc-500: #7c7a72;
+  --color-zinc-600: #5e5c55;
+  --color-zinc-700: #47453f;
+  --color-zinc-800: #2e2e2a;
+  --color-zinc-900: #1f1e1b;
+  --color-zinc-950: #141517;
+
+  /* Radii: crisp, print-like. Pills are for status only. */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-slate-100 text-slate-900 antialiased;
+    @apply bg-paper text-ink antialiased;
+    font-size: 16px;
+    line-height: 1.55;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+  }
+  .dark body {
+    @apply bg-zinc-950 text-zinc-100;
+    /* Warm ink on dark paper rather than pure white */
+    color: #ece9e2;
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem); }
+  h3, h4 {
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection {
+    background: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+  /* Always visible, never removed. 2px offset keeps it clear of borders. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: var(--color-brand-400);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* Buttons */
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* ---- Buttons: 3 roles, 44px minimum target, no scale-on-click ---- */
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+  }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply bg-brand-600 text-white hover:bg-brand-700;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-blue-500 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply border border-zinc-300 bg-card text-zinc-900 hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-400;
   }
-  .btn-whatsapp {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn-ghost-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10;
-  }
-  .btn-xs {
-    @apply rounded-lg px-3 py-1.5 text-xs;
+  .btn-ghost {
+    @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white;
   }
 
-  /* Forms */
+  /* ---- Surfaces: a hairline, not a floating card ---- */
+  .card {
+    @apply rounded-lg border border-zinc-200 bg-card dark:border-zinc-800 dark:bg-zinc-900;
+  }
+
+  /* ---- Forms ---- */
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100;
+    @apply w-full rounded-md border border-zinc-300 bg-card px-3 text-sm text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-brand-600 focus:outline-none disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500;
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-red-600 dark:border-red-500;
   }
   .label {
-    @apply mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500;
+    @apply mb-1.5 block text-[13px] font-medium text-zinc-700 dark:text-zinc-300;
+  }
+  .hint {
+    @apply mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400;
+  }
+  .error-text {
+    @apply mt-1 text-xs font-medium text-red-700 dark:text-red-400;
   }
 
-  /* Surfaces */
-  .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
-  }
-  .container-x {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide;
   }
 
-  /* Badges & chips */
-  .badge-sale {
-    @apply absolute left-3 top-3 z-10 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-md;
-  }
-  .badge-out {
-    @apply absolute right-3 top-3 z-10 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-white shadow-md;
-  }
-  .status-chip {
-    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold;
-  }
-  .chip-pending {
-    @apply border-amber-200 bg-amber-50 text-amber-700;
-  }
-  .chip-confirmed {
-    @apply border-blue-200 bg-blue-50 text-blue-700;
-  }
-  .chip-delivered {
-    @apply border-emerald-200 bg-emerald-50 text-emerald-700;
-  }
-  .chip-cancelled {
-    @apply border-red-200 bg-red-50 text-red-700;
+  /* Small caps label used to open sections — one style, used consistently */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400;
   }
 
-  /* Qty stepper (shared: cart, product page) */
-  .qty-stepper {
-    @apply inline-flex items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm;
-  }
-  .qty-stepper button {
-    @apply w-10 bg-white text-lg font-semibold text-slate-700 transition hover:bg-blue-50;
-  }
-  .qty-stepper input {
-    @apply w-14 border-x border-slate-200 text-center text-sm font-bold text-slate-900 focus:outline-none;
-  }
-
-  /* Skip link */
   .skip-link {
-    @apply absolute left-0 top-0 z-[100] -translate-y-full rounded-br-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition focus:translate-y-0;
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-white;
   }
+
+  /* Numeric data (prices, limits, tables) keeps its columns aligned */
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+/* QR stage transitions only where they aid comprehension */
+.qr-stage > div {
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .print-area { box-shadow: none !important; border: none !important; }
+}
+
+/* ---- Long-form reading (blog + policies) ---- */
+.prose-blog {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.prose-blog h1 { @apply mt-2 mb-3; }
+.prose-blog h2 { @apply mt-10 mb-2; }
+.prose-blog h3 { @apply mt-7 mb-1 text-[1.0625rem] font-semibold; }
+.prose-blog p { @apply mt-3 text-zinc-600 dark:text-zinc-300; }
+.prose-blog ul, .prose-blog ol { @apply mt-3 space-y-1.5 pl-5 text-zinc-600 dark:text-zinc-300; }
+.prose-blog ul { @apply list-disc; }
+.prose-blog ol { @apply list-decimal; }
+.prose-blog a { @apply font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:decoration-brand-700 dark:text-brand-400 dark:decoration-brand-700; }
+.prose-blog code { @apply rounded-sm bg-zinc-100 px-1 py-0.5 font-mono text-[0.85em] text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200; }
+.prose-blog pre { @apply mt-4 overflow-auto rounded-lg bg-zinc-950 p-4 text-xs text-zinc-100; }
+.prose-blog pre code { @apply bg-transparent p-0 text-xs text-inherit; }
+.prose-blog blockquote { @apply mt-5 border-l-2 border-brand-600 pl-4 text-zinc-700 dark:border-brand-500 dark:text-zinc-300; }
+.prose-blog blockquote p { @apply mt-0 text-zinc-700 dark:text-zinc-300; }
+.prose-blog table { @apply mt-4 w-full border-collapse text-sm; }
+.prose-blog th { @apply border-b-2 border-zinc-300 px-2 py-2 text-left text-[13px] font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-700 dark:text-zinc-400; }
+.prose-blog td { @apply border-b border-zinc-200 px-2 py-2 align-top text-zinc-600 dark:border-zinc-800 dark:text-zinc-300; }
+.prose-blog td:first-child { @apply font-medium text-zinc-800 dark:text-zinc-200; }
+.prose-blog strong { @apply font-semibold text-zinc-900 dark:text-zinc-100; }
+.prose-blog hr { @apply my-8 border-zinc-200 dark:border-zinc-800; }
+
+/* Wide comparison tables scroll inside the article on small screens */
+@media (max-width: 640px) {
+  .prose-blog table { display: block; overflow-x: auto; min-width: 100%; }
+  .prose-blog table > * { min-width: 34rem; }
 }

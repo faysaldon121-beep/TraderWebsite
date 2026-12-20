@@ -1,0 +1,107 @@
+import PostSchema from "@/components/blog/post-schema";
+import RelatedPosts from "@/components/blog/related-posts";
+
+export const metadata = {
+  title: "What a QR code subscription really costs in 2026",
+  description:
+    "Published prices, divided by the codes you actually get: the same single QR code costs $195 to $1,050 over three years depending on vendor. Here is the arithmetic, and the three pricing tricks to watch.",
+  alternates: { canonical: "/blog/what-a-qr-code-subscription-really-costs" },
+  openGraph: {
+    title: "What a QR code subscription really costs in 2026",
+    description: "The same one QR code costs $195 to $1,050 over three years. The arithmetic behind the pricing pages.",
+  },
+};
+
+<PostSchema
+  title="What a QR code subscription really costs in 2026"
+  description="Published prices, divided by the codes you actually get: the same single QR code costs $195 to $1,050 over three years depending on vendor."
+  slug="what-a-qr-code-subscription-really-costs"
+  date="2026-12-19"
+  minutes={7}
+/>
+
+# What a QR code subscription really costs in 2026
+
+> **$7 a month** sounds like a coffee.
+>
+> It is **$84 a year** for 12 codes. And if you are the person keeping *one* code alive on the entry plan, it is **$195 over three years** — for a square that never changes.
+
+QR pricing is quoted per *month* but sold per *year*, bundled in packs nobody sizes for you, and metered on the one action the product exists to perform. This is the arithmetic behind the plan cards.
+
+## The number nobody prints: cost per code per year
+
+Take the published annual price and divide it by the codes the plan actually includes. Prices checked **4 December 2026**; billing is annual unless noted.
+
+| Tool | Entry plan | Annual price | Dynamic codes | **Cost per code / year** |
+| --- | --- | --- | --- | --- |
+| Hovercode Pro | $12/mo | $120 | 100 total | **$1.20** |
+| QRCodeChimp Starter | $6.99/mo | $83.88 | 50 | **$1.68** |
+| QR Tiger Regular | $7/mo | $65 | 12 | **$5.42** |
+| Flowcode Pro Plus | $25/mo | $300 | 50 | **$6.00** |
+| Uniqode Essential | $9/mo | $108 | 15 | **$7.20** |
+| Scanova Basic | $5/mo | $60 | 3 | **$20.00** |
+| QR.io (single tier) | $39.99/mo | $350 | Unlimited | falls with volume |
+| **QRCG (qr-code-generator.com) Starter** | $9.99/mo | **$119.88** | **2** | **$59.94** |
+| Bitly Core | $10/mo | $120 | 5 **per month** (not total) | not comparable |
+
+Read that bottom half again. The category's most-visited site charges **$60 per code per year** on its entry plan — because it bundles two codes into a subscription designed for marketing departments, not for the café owner who needs one menu code.
+
+## The three-year test
+
+Most people keep a code far longer than they keep the subscription they bought it with. Multiply by 36 months:
+
+| Tool | One code, three years | Ten codes, three years |
+| --- | --- | --- |
+| QR Tiger | **$195** | $195 (12 included) |
+| Hovercode Pro | **$360** | $360 (100 included) |
+| Bitly Core | **$360** | $360 (quota, not ownership) |
+| QRCG Starter | **$359.64** | $359.64 (still only 2 codes) |
+| Flowcode Pro Plus | **$900** | $900 (50 included) |
+| QR.io | **$1,050** | $1,050 (unlimited) |
+
+Same square. Same redirect. **A 5× spread** between the cheapest and the most expensive way to keep one printed code alive for three years.
+
+## The three pricing tricks
+
+**1. Monthly price, annual billing.** "From $7/mo" frequently means $65–$84 charged once, up front, non-refundable. Sometimes the monthly option exists at a higher rate — often it doesn't exist at all.
+
+**2. Metered destination edits.** A dynamic code exists so you can change the destination. Bitly caps this at **5, 20 or 110 edits per month** depending on tier. You are being charged for the feature by usage, which is the least predictable way to bill a printer.
+
+**3. Monthly *creation* quotas sold as capacity.** "5 codes per month" is not five codes; it is five new codes each month, all of which stop working when you stop paying. Bitly's free tier is explicitly "2 QR codes per month, with ads."
+
+Add the usual suspects — 30-day analytics history, scan caps at 500 or 1,000, annual-only higher tiers — and the plan card stops describing a product and starts describing a leash. The one thing a plan card rarely says out loud is whether your printed codes survive a cancellation; [that is its own article](/blog/do-qr-codes-expire).
+
+## When paying is genuinely right
+
+Paid dynamic QR is good value if you answer **yes** to any of these:
+
+- You change destinations often (campaigns, A/B tests, seasonal menus with rotating links).
+- You need per-scan analytics across many codes and a team to read them.
+- You need an API, SSO, or white-label reporting for clients.
+- Codes are your job, not your errand.
+
+If you answered **no** to all four, you are buying a redirect you could get for free, wrapped in a dashboard you will open twice.
+
+## A simple decision table
+
+| What you actually need | What to use | What it should cost |
+| --- | --- | --- |
+| A Wi-Fi code, a vCard, a menu that rarely changes | Static code | **$0, forever** |
+| Packaging or signage you cannot reprint | Static code | $0 |
+| A campaign URL you might need to fix | Dynamic code | $0–10/mo |
+| Hundreds of codes from a spreadsheet | [Bulk static generation](/bulk-qr-code-generator) | $0 |
+| Analytics on 50+ codes, team access, API | Paid platform | $10–40/mo |
+
+## Where we land
+
+Static codes are free here and always will be, because they cost us nothing to make — your browser renders them. Dynamic codes cost us a redirect and a database row, so we give you three, without a time limit and without a scan cap, and we do not switch printed codes off when your card expires.
+
+If you outgrow that, paying is a fair exchange. Just pay for the redirect, not for permission to keep a square working.
+
+---
+
+**Check the arithmetic against your own use case:** [generate a static code](/), [see how our dynamic codes behave](/blog/do-qr-codes-expire), or [compare plans](/pricing).
+
+*Prices and plan limits were read from vendor pricing pages via independent comparisons on 4 December 2026 and converted to annual totals. Vendors change prices often — verify before purchase. Cost per code is published price ÷ codes included, which is deliberately unflattering to plans that bundle codes you did not ask for.*
+
+<RelatedPosts slug="what-a-qr-code-subscription-really-costs" />

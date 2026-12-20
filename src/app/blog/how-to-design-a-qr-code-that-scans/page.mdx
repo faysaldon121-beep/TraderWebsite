@@ -1,0 +1,77 @@
+import RelatedPosts from "@/components/blog/related-posts";
+
+export const metadata = {
+  title: "How to design a QR code that actually scans",
+  description:
+    "Contrast, logo size, error correction and print size — the practical rules behind every QR code that works in the real world.",
+  alternates: { canonical: "/blog/how-to-design-a-qr-code-that-scans" },
+  openGraph: {
+    title: "How to design a QR code that actually scans",
+    description: "The practical rules behind every QR code that works in the real world.",
+  },
+};
+
+# How to design a QR code that actually scans
+
+A QR code is a piece of optical engineering that happens to look like graphic design. Change the colours or add a logo and you are changing the tolerances of a system designed in 1994 for industrial barcode scanners, not for a phone held at an angle under café lighting.
+
+These are the rules that keep you inside those tolerances — and the ones we enforce in the EasyQR editor.
+
+## 1. Contrast beats colour
+
+A scanner needs to tell “module” from “space”. That is a luminance problem, not a hue problem: a deep purple on white scans fine; a mid-grey on pastel yellow does not.
+
+- Aim for a contrast ratio of **at least 4.5:1** between the darkest module colour and the background.
+- Keep the **foreground darker than the background**. Inverted codes (light modules on dark) work on many modern phones, but fail on older scanners and some industrial readers.
+- If you use a gradient, judge contrast using its **lightest** stop, not the average.
+
+Our editor computes this for you and warns the moment the design stops being reliable.
+
+## 2. Don’t cover more than ~20% with a logo
+
+Logos work because QR codes carry redundant data. Error correction lets a decoder rebuild missing modules:
+
+| Level | Recoverable | When to use |
+| --- | --- | --- |
+| L | ~7% | Maximum data density, pristine print |
+| M | ~15% | Default for most codes |
+| Q | ~25% | Tablet/phone screens, slight damage |
+| H | ~30% | **Logos, frames, outdoor use** |
+
+Rule of thumb: **logo under 20% of the width, error correction H.** If the logo has fine detail or a light background, a solid pad behind it helps the decoder find the pattern again.
+
+## 3. Print big enough, and quiet enough
+
+The quiet zone — the empty margin around the code — is not decoration. Without it, decoders struggle to find the finder patterns.
+
+- Keep a margin of at least **4 modules**; our default of 16px at 600px output is comfortably above that.
+- For print, the practical minimum is a **2 cm × 2 cm** code scanned from 30 cm. Posters seen from 3 metres need **15 cm or more**.
+- Vector (SVG or PDF) is always the safest export for print: no interpolation, no soft edges.
+
+## 4. Test the way it will be used
+
+A code that scans perfectly on your 27-inch monitor can fail on a laminated menu. Before a print run:
+
+1. Scan it from the intended distance with two different phones.
+2. Scan it with the screen brightness around 40% (that is how people hold phones).
+3. If it will be laminated or behind glass, test through the same material — reflections kill more scans than colour choices.
+
+> Design for the worst camera in the room, not the best one on your desk.
+
+## 5. Keep the payload short
+
+Every character adds modules. A 120-character tracking URL produces a visually denser code than a 30-character short link, which makes each module smaller at the same print size. Shorten the destination, drop unused UTM parameters, and avoid encoding huge vCards with a full address history.
+
+## Quick checklist
+
+- Dark modules on a light background
+- 4.5:1 contrast or better
+- Error correction H when a logo is present
+- Logo ≤ 20% of width, with padding
+- At least 4 modules of quiet zone
+- SVG for print, PNG ≥ 1200px for screens
+- Scanned on two real phones before the print run
+
+Already printed and it is not working? [Work through the six causes in order](/blog/why-wont-my-qr-code-scan) — five of them are fixable without a reprint.
+
+<RelatedPosts slug="how-to-design-a-qr-code-that-scans" />
