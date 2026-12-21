@@ -5,15 +5,16 @@ import SiteFooter from "@/components/site-footer";
 import CookieBanner from "@/components/cookie-banner";
 import { ToastProvider } from "@/components/ui/toast";
 import { siteUrl } from "@/lib/site";
+import Analytics from "@/components/analytics";
 
 const SITE_URL = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "EasyQR — Free QR Code Generator with Analytics", template: "%s | EasyQR" },
+  title: { default: "EasyQR — Free QR Code Generator", template: "%s | EasyQR" },
   description:
-    "Create custom QR codes for links, Wi-Fi, vCards, WhatsApp and more — free, instant, no signup. Download PNG, SVG, JPG or PDF, or make a dynamic QR with scan analytics.",
-  keywords: ["qr code generator", "free qr code", "wifi qr code", "vcard qr code", "dynamic qr code", "qr code with logo"],
+    "Create custom QR codes for links, Wi-Fi, vCards, WhatsApp and more — free, instant, no signup, no watermark. Download PNG, SVG, JPG or print-ready PDF, at any size.",
+  keywords: ["qr code generator", "free qr code", "wifi qr code", "vcard qr code", "qr code with logo", "qr code no watermark"],
   authors: [{ name: "EasyQR" }],
   openGraph: {
     type: "website",
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteHeader />
           <main id="main">{children}</main>
           <SiteFooter />
+        <Analytics />
           <CookieBanner />
         </ToastProvider>
       </body>

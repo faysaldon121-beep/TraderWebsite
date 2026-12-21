@@ -291,6 +291,11 @@ valid throughout, which is what makes the port safe to attempt.
   missing, trims a trailing slash or path, and falls back to localhost rather than throwing, so a sloppy
   value degrades the SEO tags instead of breaking the deploy. `/api/health` reports both what was
   configured and what it became.
+- **`NEXT_PUBLIC_CF_ANALYTICS_TOKEN` unset** → no analytics at all, by design. Set it as a *build* variable
+  (Settings → Build → Variables), not only as a runtime one: Next inlines `NEXT_PUBLIC_*` at build time. The
+  beacon additionally waits for the visitor to accept analytics in the cookie banner, so a token alone sends
+  nothing. Create the Web Analytics site with **"Enable"** rather than the EU-excluding default, and use
+  **JS snippet installation**.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs
   (option A or B), not on a static export.
 - **`data/outbox/`** grows with every newsletter send; it is gitignored, and it is the thing to check

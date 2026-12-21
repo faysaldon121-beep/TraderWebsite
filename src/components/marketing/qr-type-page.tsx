@@ -3,6 +3,8 @@ import Generator from "@/components/generator/generator";
 import { getPost } from "@/lib/posts";
 import type { QrType } from "@/lib/qr-data";
 import AdSlot from "@/components/ad-slot";
+import FreeProof from "@/components/marketing/free-proof";
+import SoftwareAppJsonLd from "@/components/jsonld/software-app";
 import { ArrowRight, Check } from "lucide-react";
 
 export interface TypePageConfig {
@@ -35,6 +37,7 @@ export default function QrTypePage({ config }: { config: TypePageConfig }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }} />
+      <SoftwareAppJsonLd />
 
       <section className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="container-x py-10 sm:py-14">
@@ -88,6 +91,8 @@ export default function QrTypePage({ config }: { config: TypePageConfig }) {
             ))}
           </div>
         </section>
+
+        <FreeProof />
 
         <section className="border-t border-zinc-200 py-14 dark:border-zinc-800">
           <h2 className="text-xl">Other QR code generators</h2>

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Copy, Printer, Save, Loader2, Link2, Sheet } from "lucide-react";
 import type { QrStyle } from "@/lib/qr-style";
 import { downloadQr, copyQrImage } from "@/components/qr-actions";
@@ -54,6 +54,39 @@ export default function DownloadBar({
   const [size, setSize] = useState(1200);
   const [busy, setBusy] = useState(false);
 
+  // Mobile only: once the real Download button scrolls out of view, pin a copy
+  // to the bottom of the screen. On a phone the preview is tall, so the primary
+  // action is otherwise a long scroll away from the fields being typed into.
+  const primaryRef = useRef<HTMLButtonElement>(null);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const el = primaryRef.current;
+    if (!el) return;
+    // Show the pinned copy only once the real button has scrolled *above* the
+    // viewport. A plain "not intersecting" test would also fire while the
+    // button is still below the fold, putting a second CTA on screen at load.
+    // The cookie banner is also fixed to the bottom edge, so the pinned CTA waits
+    // until that decision is made — otherwise the two bars stack and the download
+    // button ends up hidden behind a consent prompt.
+    const decided = () => {
+      try {
+        return Boolean(window.localStorage.getItem("easyqr-cookie-consent"));
+      } catch {
+        return true; // storage blocked: nothing is on screen to collide with
+      }
+    };
+    const check = () => setPinned(decided() && el.getBoundingClientRect().bottom < 0);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    window.addEventListener("easyqr-consent-changed", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      window.removeEventListener("easyqr-consent-changed", check);
+    };
+  }, []);
+
   const run = async (fn: () => Promise<void>, msg: string) => {
     setBusy(true);
     try { await fn(); toast(msg); }
@@ -62,9 +95,11 @@ export default function DownloadBar({
   };
 
   return (
+    <>
     <div className="space-y-3">
       <div className="flex gap-2">
         <button
+          ref={primaryRef}
           className="btn-primary flex-1 py-3 text-[15px]"
           disabled={busy || blocked}
           title={blocked ? "Fill in the fields to enable downloads" : undefined}
@@ -115,11 +150,25 @@ export default function DownloadBar({
           </>
         ) : (
           <div className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-400">
-            <p className="font-semibold text-zinc-800 dark:text-zinc-200">Static QR — free forever</p>
-            <p className="mt-1">Downloads need no account. <a href="/signin" className="font-semibold text-brand-600 underline">Sign in</a> to save codes, track scans, and edit destinations after printing.</p>
+            <p className="font-semibold text-zinc-800 dark:text-zinc-200">Free, and it stays free</p>
+            <p className="mt-1">No account, no email, no watermark, and no scan limit — the file downloads straight to your device.</p>
           </div>
         )}
       </div>
     </div>
+
+      {/* Mobile only, and only while the real button is off-screen. */}
+      {pinned && !blocked && (
+        <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 p-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 sm:hidden">
+          <button
+            className="btn-primary w-full py-3 text-[15px]"
+            disabled={busy}
+            onClick={() => run(() => downloadQr(data, style, format, format === "svg" ? Math.max(size, 1000) : size, "easyqr-qr"), `Downloaded ${format.toUpperCase()}`)}
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download {format.toUpperCase()} · free
+          </button>
+        </div>
+      )}
+    </>
   );
 }

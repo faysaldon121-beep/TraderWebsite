@@ -20,6 +20,7 @@ const PAGES = [
   "/scan",
   "/newsletter",
   "/blog",
+  "/compare",
   "/wifi-qr-code-generator",
   "/vcard-qr-code-generator",
   "/whatsapp-qr-code-generator",

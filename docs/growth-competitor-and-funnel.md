@@ -168,8 +168,8 @@ Leaks, in order of what they cost us:
 
 | # | Leak | Evidence | Cost |
 | --- | --- | --- | --- |
-| 1 | **No measurement at all** | no analytics library, script or endpoint anywhere in `src/` | every decision below is blind |
-| 2 | **Consent banner promised analytics that do not exist** | `cookie-banner.tsx`, `privacy/page.tsx` | a privacy page that overstates what it collects; fixed in this change |
+| 1 | **No measurement at all** — *partly fixed 19 Dec 2026*: Cloudflare Web Analytics now records page views, referrers and vitals, consent-gated. Download conversion still needs Zaraz | `src/components/analytics.tsx`; no goal tracking exists | we can see which pages attract people, not yet which pages convert them |
+| 2 | ~~Consent banner promised analytics that do not exist~~ | `cookie-banner.tsx`, `privacy/page.tsx` | **fixed** — banner and privacy page now name Cloudflare Web Analytics and describe exactly what it collects |
 | 3 | **The moment of value is unmonetised** | `download-bar.tsx` writes the file and shows a toast; no follow-up | the one instant where a user is delighted, and we ask for nothing |
 | 4 | **Scan page has no path to the generator** | `/scan` decodes and shows heuristics, no "make your own" CTA | a scanning user is a QR-aware user — the cheapest audience we ever get |
 | 5 | **Two thin posts** | `static-vs-dynamic` 458 words, `how-to-design` 699 words | they cannot rank and they dilute the two strong ones (1,100–1,460 words) |
@@ -186,27 +186,56 @@ missing, not the product.
 
 ## 6. Measurement — the gate for everything else
 
-Proposed event model (cookieless, no PII, works on a static page):
+**Implemented: Cloudflare Web Analytics**, gated twice — a build-time token
+(`NEXT_PUBLIC_CF_ANALYTICS_TOKEN`) and the visitor's cookie-banner choice. Decline and the beacon is never
+requested. That is deliberate: the site used to claim analytics it did not run, and the fix was to make the
+claim true rather than quietly keep it.
 
-| Event | When | Why |
-| --- | --- | --- |
-| `tool_view` | any generator page mounts | denominator for everything |
-| `type_selected` | user picks URL / Wi-Fi / vCard / … | which formats actually draw traffic |
-| `data_valid` | first time the payload validates | the moment the preview becomes real |
-| `download` (with `format`, `size`) | file written | **primary conversion** |
-| `bulk_batch` (with row count) | ZIP produced | power-user signal |
-| `scan_decode` (ok / fail) | `/scan` result | demand for a "fix this code" page |
-| `newsletter_submit` | success / failure | secondary conversion |
-| `outbound_competitor` | click to a competitor page | tells us which comparison to write next |
+What it actually gives us, per Cloudflare's own documentation (checked 19 December 2026):
 
-Two rules: nothing that identifies a person, and no event fires unless the banner recorded consent.
-That keeps the privacy page honest and keeps us out of GDPR trouble.
+| Available | Not available |
+| --- | --- |
+| Page views per URL, top pages | **Custom events** — the FAQ says "not yet", so no goal or funnel step can be recorded |
+| Referrer domain, country, device type, browser | **UTM / query strings** — deliberately not logged |
+| Core Web Vitals (LCP, CLS, INP) per page | Sessions, paths through the site, or returning-visitor rates |
+| Six months of history; unsampled data for 7 days, then ~10% sampling | Per-visitor anything |
 
----
+Consequences we have to plan around, rather than pretend away:
+
+1. **Download conversion is not measurable with this tool.** Traffic is. So judge a page by its page views and
+   referrals, and treat "does this page lead to a download" as unanswerable until Zaraz is enabled.
+2. **No UTM means campaign attribution is impossible.** Referrer domain only. Anything that needs to be
+   attributed needs a distinct landing page instead of a parameter.
+3. **Small referrers disappear after a week.** A source sending five visitors a month is gone once sampling
+   kicks in, so capture weekly.
+4. **The dashboard's default site setting excludes EEA/UK/Switzerland visitors.** Our consent gate already
+   covers the legal side, so choose "Enable" (not "Enable, excluding…") when creating the Web Analytics site,
+   or a fifth of the audience is silently missing.
+5. **The upgrade path for goals is Zaraz** — free for 1,000,000 events a month on every Cloudflare plan, and it
+   has its own consent workflow. Enabling it, and calling `zaraz.track("download", {format, size})` from the
+   download handler, is the single change that turns the funnel from "page views" into "page views → download".
+   Until then, `tests/analytics-consent.test.ts` fails if anybody adds a `trackEvent()` call that would
+   silently no-op.
+
+The event list below is therefore the *target* schema, not something running today:
+
+| Event | When | Why | Works today? |
+| --- | --- | --- | --- |
+| `tool_view` | generator page view | denominator | yes — it is a page view |
+| `type_selected` | user picks URL / Wi-Fi / vCard / … | which formats matter | Zaraz |
+| `download` (format, size) | file written | **primary conversion** | Zaraz |
+| `bulk_batch` (rows) | ZIP produced | power-user signal | Zaraz |
+| `scan_decode` (ok/fail) | `/scan` result | demand for a fix-it page | Zaraz |
+| `newsletter_submit` | success/failure | secondary conversion | server-side count in the outbox |
+
+Two rules stay even after Zaraz: nothing that identifies a person, and no event fires unless the banner
+recorded consent.
 
 ## 7. Experiment backlog, ICE-scored
 
 Impact × Confidence ÷ Effort, 1–5 each. Anything above 8 is worth doing this month.
+
+Status as of 19 December 2026: **1** shipped (Cloudflare Web Analytics, consent-gated), **3** shipped (scan → generator CTA), **5** shipped (`FreeProof` on the four type pages), **6** shipped (`SoftwareApplication` + `Offer`), **11** shipped (mobile pinned download), **4** shipped (five comparison pages at `/compare`).
 
 | # | Experiment | Where | I | C | E | ICE |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Generator from "@/components/generator/generator";
 import AdSlot from "@/components/ad-slot";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import SoftwareAppJsonLd from "@/components/jsonld/software-app";
 
 export const metadata: Metadata = {
   title: "EasyQR — Free QR Code Generator with Custom Designs",
@@ -53,6 +54,7 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <SoftwareAppJsonLd />
 
       {/* ---- Hero: left-aligned, one accent, the tool sits where the promise ends ---- */}
       <section className="border-b border-zinc-200 dark:border-zinc-800">

@@ -90,7 +90,8 @@ See `.env.example`. Required for a full local setup:
 | `NEXTAUTH_SECRET` | Session/JWT signing + HMAC salt for IP hashing and the link-unlock cookie |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google sign-in (button hides when unset) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRO_PRICE_ID` | Optional Pro billing |
-| `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional AdSense publisher id (slots render only when set; never for Pro) |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional AdSense publisher id (slots render only when set) |
+| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | Optional Cloudflare Web Analytics token. Set at **build** time. The beacon loads only for visitors who accepted the cookie banner; unset means no analytics at all |
 | `OUTBOX_DIR` | Where newsletter sends are written as `.eml` files (default `./data/outbox`) |
 | `NEWSLETTER_ADMIN_EMAILS` | Comma-separated addresses allowed to read the list and send. Empty = open in development, closed in production |
 
@@ -158,6 +159,7 @@ src/
     r/[code]/route.ts           dynamic redirect (302), scan logging, password gate
     blog/                       MDX blog (+ /blog index) — GFM tables enabled via remark-gfm;
                                 each post links 2 posts + 2 tools via <RelatedPosts>
+    compare/                    five dated vendor comparisons + index (buyer-stage SEO)
     privacy/ terms/ contact/    legal + support
     api/
       auth/[...nextauth]        NextAuth handler
@@ -309,6 +311,23 @@ The full diagnosis, dashboard build settings, secrets checklist and the D1 port 
 | 4 | Dynamic QR, redirect, analytics, expiry/password/disable | Done |
 | 5 | Bulk (client-side), scanner, SEO pages, blog, cookie banner | Done |
 | 6 | Positioning: free-only site, pricing page unlisted, paid tier dormant | Done |
+| 7 | Growth: consent-gated analytics, scan→generator CTA, free-proof block, SoftwareApplication schema, mobile download CTA, five comparison pages | Done |
+
+## 10a. Measurement
+
+`src/components/analytics.tsx` loads Cloudflare Web Analytics **only** when both are true: the build has
+`NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, and that visitor accepted analytics in the cookie banner (declining means the
+beacon is never requested). Cloudflare's beacon sets no cookies and collects no personal data; the consent gate
+exists because the privacy page promises a choice.
+
+What it measures: page views, top pages, referrer domains, country, device and Core Web Vitals.
+What it cannot measure, per Cloudflare's documentation (checked 19 Dec 2026): custom events, UTM parameters,
+sessions or visitor paths. So there is no download-conversion number yet — the upgrade path is Zaraz (free for
+1M events/month), which also has a consent workflow. `docs/growth-competitor-and-funnel.md` §6 has the detail.
+
+Two setup notes when creating the Web Analytics site in the Cloudflare dashboard: choose **"Enable"**, not
+"Enable, excluding visitor data in the EU", or EEA/UK/Swiss visitors are dropped even though they consent here;
+and use **JS snippet installation**, because the beacon is loaded by the app, not injected by the proxy.
 
 ## 11. Positioning: free only, paid tier dormant
 
