@@ -153,7 +153,8 @@ npx wrangler dev --local            → workerd, port 8787
 
 | Route | Status | Body |
 | --- | --- | --- |
-| `/`, `/pricing`, `/blog`, `/scan`, `/bulk-qr-code-generator`, 4 × type pages | **200** | real pages |
+| `/`, `/blog`, `/scan`, `/bulk-qr-code-generator`, 4 × type pages | **200** | real pages |
+| `/pricing` | **200**, `noindex, nofollow` | unlisted: kept for old URLs, not linked or in the sitemap |
 | `/api/health` | **200** | `database: { ok: false, detail: "Database unavailable: EASYQR_DB=off" }` |
 | `/api/me` | **200** | `{"signedIn":false,"plan":"free","limits":{"dynamic":3,"bulk":20,"scans":1000}}` |
 | `/dashboard`, `/dashboard/newsletter`, `/signin` | **200** | `/database-required` ("This deployment runs without a database") |

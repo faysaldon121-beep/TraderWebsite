@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <li><strong>Email address</strong> (and name/avatar if you sign in with Google) to identify your account.</li>
         <li><strong>Password hash</strong> — bcrypt with a per-user salt. We never see your password.</li>
         <li><strong>Saved QR codes</strong> — the data and style you explicitly choose to save.</li>
-        <li><strong>Billing identifiers</strong> — a Stripe customer ID if you upgrade. Card details never touch our servers.</li>
+        <li><strong>Payment data</strong> — none. The service takes no payments, so we hold no card details and no billing identifiers.</li>
       </ul>
       <h3>Dynamic QR scans</h3>
       <p>

@@ -17,7 +17,6 @@ const COLS = [
       { href: "/", label: "QR generator" },
       { href: "/scan", label: "QR scanner" },
       { href: "/bulk-qr-code-generator", label: "Generate in bulk" },
-      { href: "/pricing", label: "Pricing" },
     ],
   },
   {

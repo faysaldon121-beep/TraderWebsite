@@ -14,7 +14,7 @@ import { buildBulkZip } from "../src/lib/bulk-zip";
 const rows = (n: number): BulkRow[] => Array.from({ length: n }, (_, i) => ({ name: `code-${i}`, data: `https://example.com/${i}` }));
 
 describe("Plan limits", () => {
-  test("free and pro limits match the pricing page", () => {
+  test("limits are the documented ones (the paid tier is unlisted, not removed)", () => {
     assert.equal(LIMITS.free.dynamic, 3);
     assert.equal(LIMITS.free.bulk, 20);
     assert.equal(LIMITS.pro.bulk, 1000);

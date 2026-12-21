@@ -47,7 +47,6 @@ export default function BlogIndex() {
           <Link href="/wifi-qr-code-generator" className="btn-secondary px-3 py-1.5">Wi-Fi codes</Link>
           <Link href="/vcard-qr-code-generator" className="btn-secondary px-3 py-1.5">vCard codes</Link>
           <Link href="/scan" className="btn-secondary px-3 py-1.5">Scanner</Link>
-          <Link href="/pricing" className="btn-secondary px-3 py-1.5">Pricing</Link>
           <Link href="/newsletter" className="btn-secondary px-3 py-1.5">Get the letter</Link>
         </div>
       </div>

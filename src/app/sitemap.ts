@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/whatsapp-qr-code-generator", priority: 0.9, freq: "monthly" },
     { path: "/scan", priority: 0.8, freq: "monthly" },
     { path: "/bulk-qr-code-generator", priority: 0.8, freq: "monthly" },
-    { path: "/pricing", priority: 0.8, freq: "monthly" },
     { path: "/newsletter", priority: 0.5, freq: "yearly" },
     { path: "/blog", priority: 0.6, freq: "weekly" },
     { path: "/blog/do-qr-codes-expire", priority: 0.6, freq: "monthly" },

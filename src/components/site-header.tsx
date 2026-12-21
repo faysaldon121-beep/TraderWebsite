@@ -5,12 +5,11 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "./theme-toggle";
 
-/** Five destinations, no overlap between "generator" and "generate". */
+/** Four destinations, no overlap between "generator" and "generate". */
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/bulk-qr-code-generator", label: "Generate" },
   { href: "/scan", label: "Scan" },
-  { href: "/pricing", label: "Pricing" },
   { href: "/blog", label: "Blog" },
 ];
 

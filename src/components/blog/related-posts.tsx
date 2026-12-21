@@ -9,7 +9,7 @@ const TOOLS: Record<string, { href: string; label: string }[]> = {
     { href: "/scan", label: "Scan an existing code" },
   ],
   "what-a-qr-code-subscription-really-costs": [
-    { href: "/pricing", label: "Compare plans" },
+    { href: "/bulk-qr-code-generator", label: "Bulk-generate a list" },
     { href: "/", label: "Make a free static code" },
   ],
   "do-qr-codes-expire": [

@@ -39,15 +39,15 @@ export default function TermsPage() {
         (16 in the EEA/UK) to create an account.
       </p>
 
-      <h2>4. Plans and billing</h2>
+      <h2>4. Price</h2>
       <p>
-        Static QR codes and all download formats are free forever. Pro is billed monthly or yearly through Stripe and renews
-        automatically until cancelled. Cancel any time in the customer portal; access continues to the end of the paid period. Cancelling
-        does not disable dynamic codes that have already been printed — they keep redirecting until you pause or delete them
-        from the dashboard, and you retain the ability to edit them on the Free plan. New codes are limited to the Free
-        allowance after the paid period ends.
+        EasyQR is free to use. Every QR type, every download format and every export size is available without payment, and we
+        never ask for card details. There is no trial, no expiry and no per-scan charge.
       </p>
-      <p>Plan limits are enforced server-side: 3 dynamic codes and 20 codes per bulk batch on Free; unlimited dynamic and 1000 per batch on Pro.</p>
+      <p>
+        If paid features are ever introduced, every code you have already generated will keep working exactly as it does now,
+        and any future charge would be shown to you before you agreed to it.
+      </p>
 
       <h2>5. Availability</h2>
       <p>

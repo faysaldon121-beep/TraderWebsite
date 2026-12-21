@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "Pricing — free QR codes, Pro for dynamic links & analytics",
   description: "All static QR codes and downloads are free forever. Pro adds unlimited dynamic QR codes, scan analytics, bulk batches of 1000, saved brand styles and priority support.",
   alternates: { canonical: "/pricing" },
+  // Kept reachable for anybody holding the URL, but unlisted everywhere and
+  // kept out of search results while the product is presented as free only.
+  robots: { index: false, follow: false },
 };
 
 const ROWS = [
