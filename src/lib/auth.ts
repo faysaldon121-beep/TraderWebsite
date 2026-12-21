@@ -5,9 +5,12 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { isDatabaseUnavailable, users, type Plan } from "./db";
+import { authSecret } from "./secret";
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "dev-insecure-secret",
+  // Undefined in production when unset: NextAuth then refuses to run, which is the
+  // correct behaviour for a host that cannot verify anyone.
+  secret: authSecret,
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/signin" },
   providers: [
@@ -74,6 +77,9 @@ export async function getSessionUser(req?: Request): Promise<SessionUser | null>
 }
 
 async function readSessionUser(req?: Request): Promise<SessionUser | null> {
+  // No signing secret means no token can be verified. That is a signed-out
+  // visitor, not an error page — /api/health explains the configuration gap.
+  if (!authSecret) return null;
   let id: string | undefined;
   if (!req) {
     const session = await getServerSession(authOptions);

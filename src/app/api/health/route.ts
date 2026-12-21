@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authSecret, authSecretConfigured } from "@/lib/secret";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,7 +76,17 @@ export async function GET() {
     checks: {
       database,
       filesystem,
-      authSecret: { ok: Boolean(process.env.NEXTAUTH_SECRET), detail: process.env.NEXTAUTH_SECRET ? "set" : "missing (sign-in will fail)" },
+      // Only needed to sign sessions and password-gate cookies, i.e. once accounts
+      // or protected dynamic links are in use. A public, database-less site never
+      // touches it, so this reads as a capability rather than a failure.
+      authSecret: {
+        ok: Boolean(authSecret),
+        detail: authSecret
+          ? authSecretConfigured
+            ? "set"
+            : "development fallback (fine for local work, never for production)"
+          : "missing (accounts and password-protected links stay off)",
+      },
       siteUrl: { ok: Boolean(process.env.NEXT_PUBLIC_SITE_URL), detail: process.env.NEXT_PUBLIC_SITE_URL ?? "unset (defaults to localhost:3000)" },
     },
     // What each failure costs the visitor, so the response is actionable.
@@ -84,6 +95,9 @@ export async function GET() {
         ? "accounts, dashboard, dynamic redirects and newsletter are available"
         : "static pages (generator, scanner, bulk, blog, pricing) still work; accounts, dashboard, /r/{code} redirects and newsletter cannot work without a database",
       filesystem: filesystem.ok ? "newsletter sends can be written" : "newsletter sending is unavailable on this runtime",
+      authSecret: authSecret
+        ? "sessions can be signed and verified, so accounts work wherever a database exists"
+        : "no session can be signed or verified, so accounts stay off; the generator, export, bulk, scanner and blog are unaffected",
     },
     hint: database.ok
       ? undefined

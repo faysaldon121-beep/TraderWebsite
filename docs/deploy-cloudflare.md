@@ -228,12 +228,20 @@ Three things to know about this configuration:
 3. **Leave dev dependencies installed during the build** — `@opennextjs/cloudflare` and `wrangler` are
    `devDependencies`, as in Cloudflare's own template.
 
-Then set the secrets the health check asks for:
+**Do you need `NEXTAUTH_SECRET`?** Not for this deployment. It signs the session JWT and the
+password-gate cookie on dynamic links, so it is only used once accounts or password-protected codes
+exist — and both of those need a database, which this host does not have. `/api/health` reports it as
+`missing (accounts and password-protected links stay off)` and everything else is unaffected.
+
+It becomes mandatory the day you enable accounts (Node host, or the D1 port). Generate and set it
+without ever writing the value down:
 
 ```bash
-npx wrangler secret put NEXTAUTH_SECRET      # openssl rand -base64 32
-npx wrangler secret put NEXTAUTH_URL         # https://easyqr.faysaldon121.workers.dev
+openssl rand -base64 32 | npx wrangler secret put NEXTAUTH_SECRET
 ```
+
+`NEXTAUTH_URL` is *not* a secret — it is the public origin, and it is already a `var` in
+`wrangler.jsonc`.
 
 `NEXT_PUBLIC_SITE_URL` and `EASYQR_DB=off` are already in `wrangler.jsonc` under `vars` — move them to
 the dashboard if you prefer, but keep the values. After deploying, open `/api/health`: it reports, for
@@ -263,8 +271,11 @@ valid throughout, which is what makes the port safe to attempt.
 
 ## 6. Also worth checking on any deployment
 
-- **`NEXTAUTH_SECRET` missing** → sign-in fails. `/api/health` reports `authSecret: { ok: false }`
-  (it never prints the value, only whether one exists).
+- **`NEXTAUTH_SECRET` missing** → no session can be signed or verified. Production fails closed: there
+  is no shared fallback to sign with, so a forged cookie is worthless, sign-in errors loudly if anyone
+  tries it, and session lookups report "signed out" rather than 500ing. `/api/health` reports
+  `authSecret: { ok: false }` with the visitor impact (it never prints the value, only whether one
+  exists). Development and tests keep a fixed fallback so a fresh clone runs unconfigured.
 - **`NEXT_PUBLIC_SITE_URL` unset** → canonical URLs, sitemap entries, short links and unsubscribe links
   all fall back to `http://localhost:3000`. Set it to the real origin, including on preview deployments.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs

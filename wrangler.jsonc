@@ -34,6 +34,10 @@
   // ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://easyqr.faysaldon121.workers.dev",
+    // Public origin for NextAuth callbacks. A URL, not a secret — the signing key
+    // (NEXTAUTH_SECRET) is a `wrangler secret` and is only needed for accounts,
+    // which are off while EASYQR_DB=off.
+    "NEXTAUTH_URL": "https://easyqr.faysaldon121.workers.dev",
     "EASYQR_DB": "off"
   }
 }

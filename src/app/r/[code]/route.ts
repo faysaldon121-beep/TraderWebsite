@@ -2,21 +2,25 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { databaseStatus, qrCodes, scans } from "@/lib/db";
+import { authSecret } from "@/lib/secret";
 
 // Node runtime: better-sqlite3 + bcrypt are native modules. On Vercel with a
 // Postgres driver adapter this handler can move to the Edge runtime unchanged.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SECRET = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "dev-secret";
 const cookieName = (code: string) => `easyqr_pw_${code}`;
 
-/** Signed gate cookie so an unlocked code stays unlocked without storing the password. */
-function gateToken(code: string, passwordHash: string) {
-  return crypto.createHmac("sha256", SECRET).update(`${code}:${passwordHash}`).digest("hex").slice(0, 32);
+/**
+ * Signed gate cookie so an unlocked code stays unlocked without storing the password.
+ * Takes the secret explicitly: without one there is nothing safe to sign with, and
+ * the caller must refuse rather than mint a token anyone could reproduce.
+ */
+function gateToken(code: string, passwordHash: string, secret: string) {
+  return crypto.createHmac("sha256", secret).update(`${code}:${passwordHash}`).digest("hex").slice(0, 32);
 }
-function ipHash(ip: string) {
-  return crypto.createHmac("sha256", SECRET).update(ip).digest("hex").slice(0, 32);
+function ipHash(ip: string, secret: string) {
+  return crypto.createHmac("sha256", secret).update(ip).digest("hex").slice(0, 32);
 }
 
 function parseUA(ua: string) {
@@ -77,8 +81,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   if (!row.destination_url) return page(500, "Link misconfigured", "This QR code has no destination yet. The owner needs to set one.");
 
   if (row.password_hash) {
+    if (!authSecret) {
+      return page(
+        503,
+        "This link is unavailable",
+        "The site running this short link is missing its signing secret, so password-protected codes cannot be verified right now."
+      );
+    }
     const cookie = req.headers.get("cookie")?.match(new RegExp(`${cookieName(code)}=([a-f0-9]+)`))?.[1];
-    if (cookie !== gateToken(code, row.password_hash)) return unlockPage(code);
+    if (cookie !== gateToken(code, row.password_hash, authSecret)) return unlockPage(code);
   }
 
   // Privacy: honour Do Not Track / Global Privacy Control.
@@ -93,7 +104,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
       device: dnt ? null : ua.device,
       os: dnt ? null : ua.os,
       browser: dnt ? null : ua.browser,
-      ip_hash: dnt || !ip ? null : ipHash(ip),
+      // Analytics degrade quietly rather than blocking the redirect: no secret, no hash.
+      ip_hash: dnt || !ip || !authSecret ? null : ipHash(ip, authSecret),
     });
   } catch {
     // Analytics must never break the redirect.
@@ -120,6 +132,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const row = qrCodes.byShortCode(code);
   if (!row || !row.is_dynamic || !row.password_hash) return page(404, "Link not found", "This short link doesn’t exist.");
 
+  if (!authSecret) {
+    return page(503, "This link is unavailable", "The site running this short link is missing its signing secret, so the password gate cannot be used right now.");
+  }
+
   const form = await req.formData().catch(() => null);
   const password = String(form?.get("password") || "");
   if (!(await bcrypt.compare(password, row.password_hash))) return unlockPage(code, "Wrong password, try again.");
@@ -127,7 +143,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   // Redirect back to the short link on the public origin (never the internal bind address).
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(req.url).origin;
   const res = NextResponse.redirect(new URL(`/r/${code}`, origin), 302);
-  res.cookies.set(cookieName(code), gateToken(code, row.password_hash), {
+  res.cookies.set(cookieName(code), gateToken(code, row.password_hash, authSecret), {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: `/r/${code}`, maxAge: 60 * 60 * 12,
   });
   return res;
