@@ -22,7 +22,7 @@ const CORNER_MAP: Record<string, string> = { square: "square", dot: "dot", "extr
 // cornersDot accepts a different value set ("dots" rather than "dot").
 const CORNER_DOT_MAP: Record<string, string> = { square: "square", dot: "dots", "extra-rounded": "extra-rounded" };
 
-export function buildOptions(data: string, style: QrStyle, size: number) {
+function baseOptions(data: string, style: QrStyle, size: number) {
   const fg = style.gradient ? style.gradFrom : style.fg;
   return {
     width: size,
@@ -48,14 +48,32 @@ export function buildOptions(data: string, style: QrStyle, size: number) {
     },
     cornersSquareOptions: { color: style.eyeColor, type: (CORNER_MAP[style.cornerStyle] || "square") as never },
     cornersDotOptions: { color: style.eyeColor, type: (CORNER_DOT_MAP[style.cornerStyle] || "square") as never },
-    imageOptions: style.logo
-      ? {
-          image: style.logo,
-          margin: style.logoBg ? 6 : 0,
-          imageWidth: size * style.logoSize,
-          imageHeight: size * style.logoSize,
-          hideBackgroundDots: style.logoBg,
-        }
-      : undefined,
   };
+}
+
+/**
+ * Builder for the library options.
+ *
+ * `imageOptions` is added **only** when there is a logo. Passing the key with an
+ * `undefined` value looks equivalent but is not: qr-code-styling merges options
+ * with `Object.assign({}, defaults, options)`, so an explicit `undefined` wipes
+ * its default and the library then reads `imageOptions.hideBackgroundDots` from
+ * undefined and throws. That single key was the client-side crash on every page
+ * with a QR preview.
+ */
+export function buildOptions(data: string, style: QrStyle, size: number) {
+  const options = baseOptions(data, style, size);
+  if (style.logo) {
+    return {
+      ...options,
+      imageOptions: {
+        image: style.logo,
+        margin: style.logoBg ? 6 : 0,
+        imageWidth: size * style.logoSize,
+        imageHeight: size * style.logoSize,
+        hideBackgroundDots: style.logoBg,
+      },
+    };
+  }
+  return options;
 }

@@ -290,3 +290,15 @@ valid throughout, which is what makes the port safe to attempt.
   first when a send "did nothing".
 - **`EASYQR_DB=off` left set after adding D1** → the site keeps answering "no database". It is a
   deliberate switch, not an auto-detection, so it must be removed when the database arrives.
+- **`Application error: a client-side exception has occurred` on a page with a QR preview** → in a
+  browser console this shows up as `TypeError: Cannot read properties of undefined (reading
+  'hideBackgroundDots')`. `qr-code-styling` merges options with `Object.assign({}, defaults, options)`
+  and then reads `options.imageOptions.hideBackgroundDots`, so passing `imageOptions: undefined` (which
+  looks harmless) wipes its default and the renderer throws. `src/lib/qr-options.ts` therefore only adds
+  the `imageOptions` key when a logo exists; `tests/qr-options.test.ts` replays the library's merge so
+  the mistake fails in CI instead of in production. To confirm a deployment, load `/` in a browser:
+  the preview box should show a drawn QR code and the console should stay empty.
+- **A page renders but the preview area stays empty** → the renderer is imported lazily on purpose, so
+  the first paint has no QR code. If it never appears, the lazy chunk failed to load; check the network
+  panel for a 404 on a hashed `app/…js` file, which usually means a stale cached document after a
+  deploy (hard refresh).
