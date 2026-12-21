@@ -67,6 +67,15 @@ describe("A runtime without a database", () => {
     assert.equal(await getSessionUser(new Request("https://example.com/api/me")), null);
   });
 
+  test("newsletter storage reports itself unavailable instead of throwing", async () => {
+    // SQLite is off and there is no D1 binding here, so the email form must be
+    // able to say "not configured on this deployment" rather than 500.
+    const { subscriberStore } = await import("../src/lib/subscribers-store");
+    const store = await subscriberStore();
+    assert.equal(store.kind, "unavailable");
+    await assert.rejects(() => store.subscribe({ email: "nobody@example.com" }));
+  });
+
   test("only genuine database failures are classified as such", async () => {
     const { DatabaseUnavailableError } = dbModule;
     assert.ok(dbModule.isDatabaseUnavailable(new DatabaseUnavailableError("EASYQR_DB=off")));

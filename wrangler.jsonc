@@ -18,8 +18,26 @@
   "observability": {
     "enabled": true
   },
+  // Newsletter signup on the edge.
+  //
+  // The public site is static; the email form is the only thing that needs a
+  // server. Bind a D1 database here to keep those addresses, then apply
+  // migrations/0001_subscribers.sql. Without the binding the form answers
+  // "not configured on this deployment" and nothing else changes.
+  //
+  //   npx wrangler d1 create easyqr
+  //   -> paste the returned database_id below, uncommenting the block
+  //   npx wrangler d1 execute easyqr --remote --file=migrations/0001_subscribers.sql
+  //
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "easyqr", "database_id": "<your-database-id>" }
+  // ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://easyqr.faysaldon121.workers.dev",
+    // Public origin for NextAuth callbacks. A URL, not a secret — the signing key
+    // (NEXTAUTH_SECRET) is a `wrangler secret` and is only needed for accounts,
+    // which are off while EASYQR_DB=off.
+    "NEXTAUTH_URL": "https://easyqr.faysaldon121.workers.dev",
     "EASYQR_DB": "off"
   }
 }

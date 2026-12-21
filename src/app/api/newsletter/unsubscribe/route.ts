@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { subscribers } from "@/lib/db";
+import { subscriberStore } from "@/lib/subscribers-store";
 import { rateLimit, clientIp, csrfCheck } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -16,6 +16,14 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "This unsubscribe link is incomplete" }, { status: 400 });
 
-  subscribers.unsubscribeByToken(parsed.data.token);
+  const store = await subscriberStore();
+  if (store.kind === "unavailable") {
+    return NextResponse.json(
+      { error: "This deployment has no subscriber list", detail: "Unsubscribing needs the list this host does not keep." },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  await store.unsubscribeByToken(parsed.data.token);
   return NextResponse.json({ ok: true, message: "You have been removed from the list." });
 }

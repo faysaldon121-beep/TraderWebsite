@@ -1,8 +1,40 @@
 # Deploying EasyQR to Cloudflare Workers
 
-The 500 at `https://easyqr.faysaldon121.workers.dev/` is fixed, and the Workers build now completes.
+The 500 at `https://easyqr.faysaldon121.workers.dev/` is fixed, the Workers build now completes, and
+the deployment runs the public site as static output with one dynamic feature: the email signup.
 Written 21 December 2026. Everything below was verified by building the Worker and running it locally
 under `workerd` — not by reading code and hoping.
+
+---
+
+## 0. "Could not find compiled Open Next config, did you run the build command?"
+
+That error is Cloudflare's builder calling `opennextjs-cloudflare deploy` after a build step that only
+produced `.next`. `deploy` does not build; it reads `.open-next/.build/open-next.config.edge.mjs`,
+which only `opennextjs-cloudflare build` writes. A plain `next build` never creates it, so the deploy
+had nothing to read.
+
+The fix is in `package.json`, where the npm scripts now match what CI actually runs:
+
+| Script | Command | Why |
+| --- | --- | --- |
+| `build` | `opennextjs-cloudflare build` | what Cloudflare Workers Builds runs by default — it must produce the Worker |
+| `build:next` | `next build` | a plain Next build, for a Node host that wants one |
+| `cf:build` / `cf:preview` / `cf:deploy` | explicit aliases | for running the adapter by hand |
+
+and in `open-next.config.ts`, which sets `buildCommand: "npm run build:next"`. Without that line
+OpenNext's default build command is `npm run build` — which is now OpenNext itself — and the build
+calls itself forever (I found this the honest way: a build that never finished). Pointing it at
+`build:next` breaks the loop and keeps a single build.
+
+Verified with the exact command that failed in CI:
+
+```
+npx opennextjs-cloudflare deploy --dry-run
+  [custom build] OpenNext build complete.
+  Total Upload: 11413.47 KiB / gzip: 2655.64 KiB
+  --dry-run: exiting now.
+```
 
 ---
 
@@ -66,13 +98,48 @@ deliberately instead of letting them 500:
 With a real database configured, the middleware returns `NextResponse.next()` and is out of the way.
 Root and dashboard `error.tsx` boundaries catch the case where a database *exists* but fails mid-request.
 
-### c. It builds
+### c. The landing page is static; the email form is the only dynamic thing
+
+`/` and the four type pages are prerendered. They used to ask `/api/me` on mount from the generator
+and the ad slot, which meant a "static" page made a request that needed a server to answer. Now:
+
+- the generator resolves the session **only when an action needs it** — Save or Make it dynamic —
+  through `fetchSession()` (`src/components/use-session.ts`);
+- the ad slot probes the plan only when `NEXT_PUBLIC_ADSENSE_CLIENT` is set, because otherwise it
+  renders nothing anyway;
+- the newsletter form is the one thing that posts, and only when the visitor submits it.
+
+### d. The email form has its own storage, so it works on Workers too
+
+Everything that runs in the browser is static; the signup needs somewhere to put an address. Rather
+than port the whole relational layer, the subscriber list has one narrow store
+(`src/lib/subscribers-store.ts`) with two implementations:
+
+| Host | Storage | Behaviour |
+| --- | --- | --- |
+| Node | SQLite (`src/lib/db.ts`) | unchanged, plus the welcome `.eml` in the outbox |
+| Worker + D1 binding | D1 | the address is stored; the reply says "You are on the list." — no promise of an email that was never written |
+| Neither | — | `503 {"error":"Email signup is not configured on this deployment"}` |
+
+Enable it with two commands (the config block is in `wrangler.jsonc`, commented out):
+
+```bash
+npx wrangler d1 create easyqr                     # paste the id into wrangler.jsonc
+npx wrangler d1 execute easyqr --remote --file=migrations/0001_subscribers.sql
+```
+
+Verified locally against Miniflare's D1: signup `200` and a stored row, then unsubscribe by token
+`200` with `status='unsubscribed'` and a timestamp, then re-subscribing the same address in different
+case re-confirmed the one row instead of duplicating it. With the binding removed, the same form
+answers `503` with the message above and the rest of the site is untouched.
+
+### e. It builds
 
 | File | Purpose |
 | --- | --- |
 | `open-next.config.ts` | `defineCloudflareConfig({})` — default ISR cache is in-memory, no KV binding to provision |
 | `wrangler.jsonc` | worker name `easyqr`, `main: .open-next/worker.js`, `compatibility_flags: ["nodejs_compat"]`, assets binding, `EASYQR_DB=off`, `NEXT_PUBLIC_SITE_URL`, and `build.command: npm run cf:build` so that **`npx wrangler deploy` builds the Worker itself** |
-| `package.json` | `cf:build`, `cf:preview`, `cf:deploy` scripts |
+| `package.json` | `build` = `opennextjs-cloudflare build`, `build:next` = `next build`, plus `cf:build`, `cf:preview`, `cf:deploy` |
 | `@opennextjs/cloudflare` + `wrangler` | dev dependencies (also required `next` ≥ 15.5.31 — bumped) |
 
 ---
@@ -142,26 +209,45 @@ In the Cloudflare dashboard, **Workers & Pages → easyqr → Settings → Build
 
 | Setting | Value |
 | --- | --- |
+| Build command | `npm run cf:build` |
 | Deploy command | `npx wrangler deploy` |
-| Build command | `npm run cf:build` (optional — see below) |
 | Root directory | repository root |
 | Node version | 22 |
 
-The build command is **optional**: `wrangler.jsonc` declares `build.command`, so `wrangler deploy` runs
-the OpenNext build itself before deploying. That is what makes this work even when the CI build step is
-pointed at the wrong thing (`npm run build` alone only produces `.next`, and `next-on-pages` does not
-work with a Next 15 App Router app that has Node-runtime routes). If you do set a build command, keep
-it as `npm run cf:build`; the build then simply runs twice and the result is the same.
+Three things to know about this configuration:
 
-Leave dev dependencies installed during the build — `@opennextjs/cloudflare` and `wrangler` are
-`devDependencies`, as in Cloudflare's own template.
+1. **The build command is what was wrong.** An empty or plain-`next build` build command produces
+   `.next`, and the deploy then fails with *"Could not find compiled Open Next config"*. `npm run
+   cf:build` is `opennextjs-cloudflare build`, which writes `.open-next/worker.js` and the compiled
+   config the deploy needs. A successful build log contains `Worker saved in .open-next/worker.js` and
+   `OpenNext build complete.`
+2. **`wrangler.jsonc` also declares `build.command: npm run cf:build`**, so `wrangler deploy` rebuilds
+   before uploading. That is deliberate belt-and-braces from when the build step was wrong: it costs
+   one extra build per deploy (about 50 s) and makes the deploy succeed even if the dashboard setting
+   is misconfigured. Remove the `build.command` block once you trust the dashboard setting.
+3. **`NEXT_PUBLIC_SITE_URL` has to exist at build time too**, not just as a runtime `var`. Next
+   inlines `NEXT_PUBLIC_*` while building, so if the build environment does not have it, the client
+   bundle and canonical URLs fall back to `http://localhost:3000` even though the Worker's own
+   environment has the right value. Add it under **Settings → Build → Variables**, alongside the
+   `vars` entry in `wrangler.jsonc`. `/api/health` reports `siteUrl: { ok: false }` when the deployed
+   runtime cannot see it.
+4. **Leave dev dependencies installed during the build** — `@opennextjs/cloudflare` and `wrangler` are
+   `devDependencies`, as in Cloudflare's own template.
 
-Then set the secrets the health check asks for:
+**Do you need `NEXTAUTH_SECRET`?** Not for this deployment. It signs the session JWT and the
+password-gate cookie on dynamic links, so it is only used once accounts or password-protected codes
+exist — and both of those need a database, which this host does not have. `/api/health` reports it as
+`missing (accounts and password-protected links stay off)` and everything else is unaffected.
+
+It becomes mandatory the day you enable accounts (Node host, or the D1 port). Generate and set it
+without ever writing the value down:
 
 ```bash
-npx wrangler secret put NEXTAUTH_SECRET      # openssl rand -base64 32
-npx wrangler secret put NEXTAUTH_URL         # https://easyqr.faysaldon121.workers.dev
+openssl rand -base64 32 | npx wrangler secret put NEXTAUTH_SECRET
 ```
+
+`NEXTAUTH_URL` is *not* a secret — it is the public origin, and it is already a `var` in
+`wrangler.jsonc`.
 
 `NEXT_PUBLIC_SITE_URL` and `EASYQR_DB=off` are already in `wrangler.jsonc` under `vars` — move them to
 the dashboard if you prefer, but keep the values. After deploying, open `/api/health`: it reports, for
@@ -191,13 +277,34 @@ valid throughout, which is what makes the port safe to attempt.
 
 ## 6. Also worth checking on any deployment
 
-- **`NEXTAUTH_SECRET` missing** → sign-in fails. `/api/health` reports `authSecret: { ok: false }`
-  (it never prints the value, only whether one exists).
+- **`NEXTAUTH_SECRET` missing** → no session can be signed or verified. Production fails closed: there
+  is no shared fallback to sign with, so a forged cookie is worthless, sign-in errors loudly if anyone
+  tries it, and session lookups report "signed out" rather than 500ing. `/api/health` reports
+  `authSecret: { ok: false }` with the visitor impact (it never prints the value, only whether one
+  exists). Development and tests keep a fixed fallback so a fresh clone runs unconfigured.
 - **`NEXT_PUBLIC_SITE_URL` unset** → canonical URLs, sitemap entries, short links and unsubscribe links
   all fall back to `http://localhost:3000`. Set it to the real origin, including on preview deployments.
+  It must be a full URL: a bare host (`easyqr.faysaldon121.workers.dev`) used to fail the build with
+  `TypeError: Invalid URL ... input: 'easyqr.faysaldon121.workers.dev'`, because `metadataBase` calls
+  `new URL()` while pages are collected. `src/lib/site-url.ts` now assumes `https://` when the scheme is
+  missing, trims a trailing slash or path, and falls back to localhost rather than throwing, so a sloppy
+  value degrades the SEO tags instead of breaking the deploy. `/api/health` reports both what was
+  configured and what it became.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs
   (option A or B), not on a static export.
 - **`data/outbox/`** grows with every newsletter send; it is gitignored, and it is the thing to check
   first when a send "did nothing".
 - **`EASYQR_DB=off` left set after adding D1** → the site keeps answering "no database". It is a
   deliberate switch, not an auto-detection, so it must be removed when the database arrives.
+- **`Application error: a client-side exception has occurred` on a page with a QR preview** → in a
+  browser console this shows up as `TypeError: Cannot read properties of undefined (reading
+  'hideBackgroundDots')`. `qr-code-styling` merges options with `Object.assign({}, defaults, options)`
+  and then reads `options.imageOptions.hideBackgroundDots`, so passing `imageOptions: undefined` (which
+  looks harmless) wipes its default and the renderer throws. `src/lib/qr-options.ts` therefore only adds
+  the `imageOptions` key when a logo exists; `tests/qr-options.test.ts` replays the library's merge so
+  the mistake fails in CI instead of in production. To confirm a deployment, load `/` in a browser:
+  the preview box should show a drawn QR code and the console should stay empty.
+- **A page renders but the preview area stays empty** → the renderer is imported lazily on purpose, so
+  the first paint has no QR code. If it never appears, the lazy chunk failed to load; check the network
+  panel for a 404 on a hashed `app/…js` file, which usually means a stale cached document after a
+  deploy (hard refresh).

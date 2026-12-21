@@ -1,10 +1,17 @@
 "use client";
-import QRCodeStyling from "qr-code-styling";
-import { buildOptions } from "./qr-preview";
 import type { QrStyle } from "@/lib/qr-style";
 
+/** Loads the renderer on demand — it needs a DOM and must never run during SSR. */
+async function renderer(data: string, style: QrStyle, size: number) {
+  const [{ default: QRCodeStyling }, { buildOptions }] = await Promise.all([
+    import("qr-code-styling"),
+    import("@/lib/qr-options"),
+  ]);
+  return new QRCodeStyling(buildOptions(data, style, size));
+}
+
 export async function downloadQr(data: string, style: QrStyle, format: "png" | "jpg" | "svg" | "pdf", size: number, name = "easyqr-qr") {
-  const qr = new QRCodeStyling(buildOptions(data, style, size));
+  const qr = await renderer(data, style, size);
   if (format === "svg") {
     await qr.download({ extension: "svg", name });
     return;
@@ -30,7 +37,7 @@ export async function downloadQr(data: string, style: QrStyle, format: "png" | "
 }
 
 export async function copyQrImage(data: string, style: QrStyle, size = 800) {
-  const qr = new QRCodeStyling(buildOptions(data, style, size));
+  const qr = await renderer(data, style, size);
   const blob = await qr.getRawData("png") as Blob;
   await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
 }

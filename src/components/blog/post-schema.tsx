@@ -1,4 +1,6 @@
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+import { siteUrl } from "@/lib/site";
+
+const SITE = siteUrl();
 
 /** BlogPosting structured data for an MDX post. */
 export default function PostSchema({ title, description, slug, date, minutes }: { title: string; description: string; slug: string; date: string; minutes: number }) {

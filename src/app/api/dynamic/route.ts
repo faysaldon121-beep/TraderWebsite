@@ -6,6 +6,7 @@ import { qrCodes, users } from "@/lib/db";
 import { LIMITS } from "@/lib/plan";
 import { rateLimit, clientIp, csrfCheck, safeDestination } from "@/lib/security";
 import { generateShortCode } from "@/lib/shortcode";
+import { siteOrigin } from "@/lib/site";
 
 const schema = z.object({
   name: z.string().min(1).max(80).default("Dynamic link"),
@@ -49,6 +50,6 @@ export async function POST(req: Request) {
     password_hash: password ? await bcrypt.hash(password, 10) : null,
   });
 
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(req.url).origin;
+  const base = siteOrigin(req.url);
   return NextResponse.json({ id: row.id, shortCode, shortUrl: `${base}/r/${shortCode}` }, { status: 201 });
 }

@@ -9,6 +9,7 @@ import { formatQrData, type QrType } from "@/lib/qr-data";
 import { DEFAULT_STYLE, type QrStyle } from "@/lib/qr-style";
 import { BarChart3, Link2, QrCode, Sparkles, ArrowRight, Mail } from "lucide-react";
 import { isNewsletterAdmin } from "@/lib/newsletter";
+import { siteUrl as canonicalOrigin } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const rows = qrCodes.listByUser(user.id);
   const dynamicCount = rows.filter((r) => r.is_dynamic).length;
   const totalScans = scans.totalForUser(user.id);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = canonicalOrigin();
   const limits = LIMITS[user.plan];
 
   const codes: LibraryCode[] = rows.map((r) => {
