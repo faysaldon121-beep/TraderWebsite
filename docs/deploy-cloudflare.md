@@ -139,7 +139,7 @@ answers `503` with the message above and the rest of the site is untouched.
 | --- | --- |
 | `open-next.config.ts` | `defineCloudflareConfig({})` — default ISR cache is in-memory, no KV binding to provision |
 | `wrangler.jsonc` | worker name `easyqr`, `main: .open-next/worker.js`, `compatibility_flags: ["nodejs_compat"]`, assets binding, `EASYQR_DB=off`, `NEXT_PUBLIC_SITE_URL`, and `build.command: npm run cf:build` so that **`npx wrangler deploy` builds the Worker itself** |
-| `package.json` | `cf:build`, `cf:preview`, `cf:deploy` scripts |
+| `package.json` | `build` = `opennextjs-cloudflare build`, `build:next` = `next build`, plus `cf:build`, `cf:preview`, `cf:deploy` |
 | `@opennextjs/cloudflare` + `wrangler` | dev dependencies (also required `next` ≥ 15.5.31 — bumped) |
 
 ---
@@ -209,19 +209,24 @@ In the Cloudflare dashboard, **Workers & Pages → easyqr → Settings → Build
 
 | Setting | Value |
 | --- | --- |
+| Build command | `npm run cf:build` |
 | Deploy command | `npx wrangler deploy` |
-| Build command | `npm run cf:build` (optional — see below) |
 | Root directory | repository root |
 | Node version | 22 |
 
-The build command is **optional**: `wrangler.jsonc` declares `build.command`, so `wrangler deploy` runs
-the OpenNext build itself before deploying. That is what makes this work even when the CI build step is
-pointed at the wrong thing (`npm run build` alone only produces `.next`, and `next-on-pages` does not
-work with a Next 15 App Router app that has Node-runtime routes). If you do set a build command, keep
-it as `npm run cf:build`; the build then simply runs twice and the result is the same.
+Three things to know about this configuration:
 
-Leave dev dependencies installed during the build — `@opennextjs/cloudflare` and `wrangler` are
-`devDependencies`, as in Cloudflare's own template.
+1. **The build command is what was wrong.** An empty or plain-`next build` build command produces
+   `.next`, and the deploy then fails with *"Could not find compiled Open Next config"*. `npm run
+   cf:build` is `opennextjs-cloudflare build`, which writes `.open-next/worker.js` and the compiled
+   config the deploy needs. A successful build log contains `Worker saved in .open-next/worker.js` and
+   `OpenNext build complete.`
+2. **`wrangler.jsonc` also declares `build.command: npm run cf:build`**, so `wrangler deploy` rebuilds
+   before uploading. That is deliberate belt-and-braces from when the build step was wrong: it costs
+   one extra build per deploy (about 50 s) and makes the deploy succeed even if the dashboard setting
+   is misconfigured. Remove the `build.command` block once you trust the dashboard setting.
+3. **Leave dev dependencies installed during the build** — `@opennextjs/cloudflare` and `wrangler` are
+   `devDependencies`, as in Cloudflare's own template.
 
 Then set the secrets the health check asks for:
 
