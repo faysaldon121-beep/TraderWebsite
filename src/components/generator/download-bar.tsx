@@ -2,8 +2,6 @@
 import { useState } from "react";
 import { Download, Copy, Printer, Save, Loader2, Link2, Sheet } from "lucide-react";
 import type { QrStyle } from "@/lib/qr-style";
-import { buildOptions } from "@/components/qr-preview";
-import QRCodeStyling from "qr-code-styling";
 import { downloadQr, copyQrImage } from "@/components/qr-actions";
 import { useToast } from "@/components/ui/toast";
 
@@ -16,6 +14,12 @@ const FORMATS = [
 const SIZES = [400, 600, 800, 1200, 2000, 4000];
 
 export async function printQr(data: string, style: QrStyle) {
+  // Imported here, not at module scope: qr-code-styling needs a browser, and this
+  // module is part of the page's server-rendered graph.
+  const [{ default: QRCodeStyling }, { buildOptions }] = await Promise.all([
+    import("qr-code-styling"),
+    import("@/lib/qr-options"),
+  ]);
   const qr = new QRCodeStyling(buildOptions(data, style, 1200));
   const blob = (await qr.getRawData("svg")) as Blob;
   const url = URL.createObjectURL(blob);

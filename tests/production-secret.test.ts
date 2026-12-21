@@ -14,7 +14,8 @@ import { test, describe, before } from "node:test";
 import assert from "node:assert/strict";
 
 // Stand in for a production Worker: no secrets in the environment.
-process.env.NODE_ENV = "production";
+// (Cast: @types/node marks NODE_ENV readonly, but a test process may set it.)
+(process.env as Record<string, string | undefined>).NODE_ENV = "production";
 delete process.env.NEXTAUTH_SECRET;
 delete process.env.AUTH_SECRET;
 process.env.EASYQR_DB = "off";
