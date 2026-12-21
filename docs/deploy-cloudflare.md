@@ -225,7 +225,13 @@ Three things to know about this configuration:
    before uploading. That is deliberate belt-and-braces from when the build step was wrong: it costs
    one extra build per deploy (about 50 s) and makes the deploy succeed even if the dashboard setting
    is misconfigured. Remove the `build.command` block once you trust the dashboard setting.
-3. **Leave dev dependencies installed during the build** — `@opennextjs/cloudflare` and `wrangler` are
+3. **`NEXT_PUBLIC_SITE_URL` has to exist at build time too**, not just as a runtime `var`. Next
+   inlines `NEXT_PUBLIC_*` while building, so if the build environment does not have it, the client
+   bundle and canonical URLs fall back to `http://localhost:3000` even though the Worker's own
+   environment has the right value. Add it under **Settings → Build → Variables**, alongside the
+   `vars` entry in `wrangler.jsonc`. `/api/health` reports `siteUrl: { ok: false }` when the deployed
+   runtime cannot see it.
+4. **Leave dev dependencies installed during the build** — `@opennextjs/cloudflare` and `wrangler` are
    `devDependencies`, as in Cloudflare's own template.
 
 **Do you need `NEXTAUTH_SECRET`?** Not for this deployment. It signs the session JWT and the
