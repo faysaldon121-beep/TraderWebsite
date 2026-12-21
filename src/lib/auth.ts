@@ -4,7 +4,7 @@ import { getToken } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { users, type Plan } from "./db";
+import { isDatabaseUnavailable, users, type Plan } from "./db";
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "dev-insecure-secret",
@@ -63,6 +63,17 @@ export interface SessionUser { id: string; email?: string | null; name?: string 
  * tests, background jobs) we fall back to decoding the session JWT.
  */
 export async function getSessionUser(req?: Request): Promise<SessionUser | null> {
+  try {
+    return await readSessionUser(req);
+  } catch (error) {
+    // No database means no session can be verified — that is "signed out", not
+    // an error page. Any other failure is a real bug and must surface.
+    if (isDatabaseUnavailable(error)) return null;
+    throw error;
+  }
+}
+
+async function readSessionUser(req?: Request): Promise<SessionUser | null> {
   let id: string | undefined;
   if (!req) {
     const session = await getServerSession(authOptions);

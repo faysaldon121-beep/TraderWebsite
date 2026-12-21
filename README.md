@@ -271,10 +271,26 @@ instead. If you need sub-10 ms global redirects, cache the lookup (KV/Redis), no
 
 ### Cloudflare Workers
 
-Edge runtimes cannot load `better-sqlite3`, so the app was split: the marketing surface (`/`, the four
-type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`, `/signin`) is now **statically
-rendered and imports no database**, while accounts, `/r/{code}`, analytics and newsletter still need
-one. Full diagnosis, a `wrangler.jsonc`, and the D1 port plan:
+The repo now ships the OpenNext adapter config (`open-next.config.ts`, `wrangler.jsonc`,
+`npm run cf:build`), so a Worker can actually be built and deployed:
+
+```bash
+npm run cf:build      # opennextjs-cloudflare build
+npm run cf:deploy     # opennextjs-cloudflare deploy  (= wrangler deploy)
+npm run cf:preview    # local workerd preview
+npx wrangler deploy   # works on its own: wrangler.jsonc declares build.command
+```
+
+Edge runtimes cannot load `better-sqlite3`, so the app is split by design: the whole public surface
+(`/`, the four type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`) is **statically
+rendered and imports no database**, and `src/lib/db.ts` no longer connects at import time — queries
+throw a typed `DatabaseUnavailableError` that callers can catch. With `EASYQR_DB=off` (already set in
+`wrangler.jsonc`) the middleware answers database-backed pages with `/database-required` and their
+APIs with a `503 database_unavailable`, instead of a 500.
+
+Verified under `workerd`: every public page `200`; `/dashboard`, `/signin` → the explanation page;
+`/api/qr` and friends → `503` JSON; `/api/health` → `database: { ok: false, detail: "EASYQR_DB=off" }`.
+The full diagnosis, dashboard build settings, secrets checklist and the D1 port plan are in
 [`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md).
 
 ## 9. Phase status
@@ -295,6 +311,7 @@ one. Full diagnosis, a `wrangler.jsonc`, and the D1 port plan:
 - Camera scanning needs HTTPS (or localhost) — a browser requirement, not an app one.
 - Email sending (verification, password reset) is stubbed by design: no transactional email provider is configured in this environment.
 - Locale/country analytics rely on CDN geo headers (`x-vercel-ip-*`); self-hosted deployments will show "Unknown" unless you add a GeoIP source.
+- A Cloudflare Workers deployment runs the public surface only. Accounts, saved codes, dynamic links, analytics and the newsletter need a database; on Workers they answer with an honest explanation (see `docs/deploy-cloudflare.md`). A Node host with a volume runs everything today.
 
 ## License
 

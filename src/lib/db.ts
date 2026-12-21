@@ -100,19 +100,83 @@ function dbPath(): string {
   return path.join(process.cwd(), "data", "easyqr.db");
 }
 
+/**
+ * Raised when a code path needs SQLite but the current runtime cannot provide
+ * it — an edge runtime (no filesystem, no native addons), a Node host with no
+ * writable disk, or a deliberate `EASYQR_DB=off` deployment. Callers can catch
+ * this type and degrade honestly instead of returning a 500.
+ */
+export class DatabaseUnavailableError extends Error {
+  constructor(readonly reason: string) {
+    super(`Database unavailable: ${reason}`);
+    this.name = "DatabaseUnavailableError";
+  }
+}
+
 const globalForDb = globalThis as unknown as { __easyqrDb?: Database.Database };
+
+/**
+ * Opens the database once per process.
+ *
+ * Deliberately lazy. Connecting at import time meant that *importing* this
+ * module threw on runtimes without a filesystem, which turned every page that
+ * merely read a session into a 500. Now the throw happens at first query, where
+ * it can be caught and explained.
+ */
 function connect(): Database.Database {
   if (globalForDb.__easyqrDb) return globalForDb.__easyqrDb;
-  const file = dbPath();
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
-  db.exec(SCHEMA);
-  globalForDb.__easyqrDb = db;
-  return db;
+  if (process.env.EASYQR_DB === "off") {
+    throw new DatabaseUnavailableError("EASYQR_DB=off");
+  }
+  try {
+    const file = dbPath();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const handle = new Database(file);
+    handle.pragma("journal_mode = WAL");
+    handle.pragma("foreign_keys = ON");
+    handle.exec(SCHEMA);
+    globalForDb.__easyqrDb = handle;
+    return handle;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new DatabaseUnavailableError(detail.slice(0, 300));
+  }
 }
-export const db = connect();
+
+/**
+ * The database handle, resolved on first use.
+ *
+ * A proxy rather than a plain export so that `import { db }` is always safe:
+ * reading any property (i.e. running any query) is what requires SQLite. Every
+ * statement in this module therefore throws `DatabaseUnavailableError` on a
+ * runtime without one, instead of the module failing to load.
+ */
+export const db: Database.Database = new Proxy({} as Database.Database, {
+  get(_target, property) {
+    const handle = connect();
+    const value = Reflect.get(handle, property, handle) as unknown;
+    return typeof value === "function" ? value.bind(handle) : value;
+  },
+  has(_target, property) {
+    return Reflect.has(connect(), property);
+  },
+});
+
+/** True when a query can actually run here. Used by health checks and pages. */
+export function databaseStatus(): { ok: boolean; detail: string } {
+  try {
+    const row = db.prepare("SELECT 1 AS ok").get() as { ok: number } | undefined;
+    return row?.ok === 1 ? { ok: true, detail: "sqlite reachable" } : { ok: false, detail: "sqlite did not answer" };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return { ok: false, detail: detail.slice(0, 300) };
+  }
+}
+
+/** Narrowing helper for `catch` blocks. */
+export function isDatabaseUnavailable(error: unknown): error is DatabaseUnavailableError {
+  return error instanceof DatabaseUnavailableError;
+}
 export const cuid = () => "c" + crypto.randomBytes(12).toString("base64url");
 export const nowIso = () => new Date().toISOString();
 

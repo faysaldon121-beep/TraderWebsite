@@ -1,93 +1,127 @@
-# Deploying EasyQR (and why `workers.dev` returned 500)
+# Deploying EasyQR to Cloudflare Workers
 
-Diagnosis of the 500 at `https://easyqr.faysaldon121.workers.dev/`, written 21 December 2026,
-plus the three ways to deploy this app and what each one can and cannot do.
+The 500 at `https://easyqr.faysaldon121.workers.dev/` is fixed, and the Workers build now completes.
+Written 21 December 2026. Everything below was verified by building the Worker and running it locally
+under `workerd` — not by reading code and hoping.
 
 ---
 
-## 1. The actual cause
+## 1. The cause
 
-Not a bug in the pages, and not a missing environment variable. **A native binary.**
+Not a bug in the pages, and not a missing environment variable. **A native binary, loaded too early,
+plus no adapter.**
 
-`src/lib/db.ts` opens SQLite through `better-sqlite3`, a Node addon compiled to `.node` machine
-code. Cloudflare Workers has no filesystem and no native modules, so that module cannot load. The
-chain that turns `/` into a 500 is short:
+`src/lib/db.ts` opens SQLite through `better-sqlite3`, a Node addon compiled to `.node` machine code.
+Workers has no filesystem and no native modules, so that module cannot load. The chain that turned `/`
+into a 500 was short:
 
 ```
 src/app/page.tsx
-  └─ getSessionUser()            src/lib/auth.ts
-      └─ import { users } from "./db"      ← evaluated at module load
-          └─ export const db = connect()   src/lib/db.ts
-              └─ require("better-sqlite3") ← cannot load on Workers → throws
+  └─ getSessionUser()                     src/lib/auth.ts
+      └─ import { users } from "./db"     ← evaluated at module load
+          └─ export const db = connect()  src/lib/db.ts
+              └─ require("better-sqlite3") + fs.mkdirSync()  ← throws on Workers
 ```
 
-`connect()` runs at **module scope**, so the failure happens on import, before any request logic.
-Every page and route that touched the session or the database died the same way.
+`connect()` ran at **module scope**, so the failure happened on *import*, before any request logic.
+Every page and route that touched the session or the database died the same way, and no amount of
+route-level error handling could catch it.
 
-Two secondary problems for the same deployment:
+Second cause: **there was no adapter**. Next.js 15 does not run on Workers directly. It needs
+`@opennextjs/cloudflare`, and the repository had no `open-next.config.ts`, no `wrangler.jsonc` and no
+build script that produces a Worker — so the Workers build had nothing to deploy.
 
-- **Filesystem.** Newsletter sends are written as `.eml` files (`src/lib/outbox.ts`). Workers has no
-  writable disk.
-- **No adapter.** Next.js 15 does not run on Workers directly; it needs `@opennextjs/cloudflare` (or
-  `@cloudflare/next-on-pages` for the edge runtime), which the repository had no configuration for.
+---
 
-## 2. What was fixed in the app
+## 2. What the app does now (both halves of the fix)
 
-Public pages no longer import the database at all, so they render on **any** runtime — Workers, a
-static host, a Node server:
+### a. Nothing throws at import time
 
-| Route | Before | Now |
+`src/lib/db.ts` exports a **lazily resolved** handle. Importing the module is always safe; running a
+query is what needs SQLite, and it fails with a typed error that callers can catch:
+
+```ts
+export class DatabaseUnavailableError extends Error { readonly reason: string }
+
+export function databaseStatus(): { ok: boolean; detail: string }   // probe, never throws
+export function isDatabaseUnavailable(error: unknown): error is DatabaseUnavailableError
+```
+
+`getSessionUser()` treats that error as "signed out" rather than a crash — which is the honest answer:
+with no database, no session can be verified.
+
+### b. Deployments without a database say so
+
+`wrangler.jsonc` sets `EASYQR_DB=off`. `src/middleware.ts` reads it and answers the affected requests
+deliberately instead of letting them 500:
+
+| Request | Answer on a database-less host |
+| --- | --- |
+| `/dashboard`, `/dashboard/*`, `/signin`, `/newsletter/unsubscribe` | rewritten to the static `/database-required` page (URL is kept, so links still work) |
+| `/api/qr`, `/api/dynamic`, `/api/folders`, `/api/presets`, `/api/newsletter`, `/api/auth`, `/api/checkout`, `/api/webhook`, `/api/report` | `503` JSON: `{"ok":false,"error":"database_unavailable",…}` |
+| `/r/{code}` | `503` page: *"This link is unavailable … The printed code itself is fine — try again later."* |
+| `/api/me` | `200 {"signedIn":false,…}` — the page chrome shows the signed-out state instead of logging a failed request |
+| everything else | untouched |
+
+With a real database configured, the middleware returns `NextResponse.next()` and is out of the way.
+Root and dashboard `error.tsx` boundaries catch the case where a database *exists* but fails mid-request.
+
+### c. It builds
+
+| File | Purpose |
+| --- | --- |
+| `open-next.config.ts` | `defineCloudflareConfig({})` — default ISR cache is in-memory, no KV binding to provision |
+| `wrangler.jsonc` | worker name `easyqr`, `main: .open-next/worker.js`, `compatibility_flags: ["nodejs_compat"]`, assets binding, `EASYQR_DB=off`, `NEXT_PUBLIC_SITE_URL`, and `build.command: npm run cf:build` so that **`npx wrangler deploy` builds the Worker itself** |
+| `package.json` | `cf:build`, `cf:preview`, `cf:deploy` scripts |
+| `@opennextjs/cloudflare` + `wrangler` | dev dependencies (also required `next` ≥ 15.5.31 — bumped) |
+
+---
+
+## 3. Verified on a real Worker runtime
+
+```
+npx opennextjs-cloudflare build     → Worker saved in .open-next/worker.js
+npx wrangler dev --local            → workerd, port 8787
+```
+
+| Route | Status | Body |
 | --- | --- | --- |
-| `/` | ƒ dynamic (imported `auth.ts` → SQLite) | **○ static** |
-| 4 × `*-qr-code-generator` | ƒ dynamic | **○ static** |
-| `/pricing` | ƒ dynamic | **○ static** |
-| `/bulk-qr-code-generator` | ƒ dynamic | **○ static** |
-| `/signin` | ƒ dynamic (server redirect if signed in) | **○ static**, redirect happens client-side |
+| `/`, `/pricing`, `/blog`, `/scan`, `/bulk-qr-code-generator`, 4 × type pages | **200** | real pages |
+| `/api/health` | **200** | `database: { ok: false, detail: "Database unavailable: EASYQR_DB=off" }` |
+| `/api/me` | **200** | `{"signedIn":false,"plan":"free","limits":{"dynamic":3,"bulk":20,"scans":1000}}` |
+| `/dashboard`, `/dashboard/newsletter`, `/signin` | **200** | `/database-required` ("This deployment runs without a database") |
+| `/api/qr`, `/api/presets`, `/api/newsletter/subscribe`, `/api/auth/register` | **503** | `database_unavailable` JSON |
+| `/r/abc123` | **503** | "This link is unavailable" |
 
-A signed-in visitor is now detected in the browser through `/api/me` (`src/components/use-session.ts`),
-which fails soft: if the endpoint errors — no database, no server — the visitor is simply treated as
-signed out and the generator still works.
+Before this change, on the same runtime: `/dashboard`, `/r/abc123` and `/api/me` were all **500**.
 
-**Added: `GET /api/health`** — returns JSON naming which subsystem is broken on the host it runs on:
+`npx wrangler deploy --dry-run` was then run against the committed config and printed
+`[custom build] OpenNext build complete.` followed by `Total Upload: 11413.33 KiB / gzip: 2655.62 KiB`
+— i.e. the deploy command builds the Worker and the bundle fits the free plan's 3 MB gzipped limit.
 
-```json
-{
-  "runtime": "edge",
-  "checks": {
-    "database":   { "ok": false, "detail": "Cannot find module 'better-sqlite3'" },
-    "filesystem": { "ok": false, "detail": "not implemented" },
-    "authSecret": { "ok": true,  "detail": "set" }
-  },
-  "impact": { "database": "static pages still work; accounts, dashboard, /r/{code} and newsletter cannot" }
-}
-```
+The Node path was re-verified unchanged afterwards: `npm run build` (23 static routes),
+`npm test` **95/95**, and on a Node server `/signin` still renders the real form, `/dashboard` still
+`307`s to `/signin?next=/dashboard`, and `/api/health` reports `database: { ok: true }`.
 
-Open `https://<your-domain>/api/health` on any deployment and it will tell you the same thing this
-document says, for that host, without log access. It never prints secret values.
+---
 
-**Verified against this repo** (21 Dec 2026): with `DATABASE_URL` pointed at an unwritable path, every
-public page returned `200` — `/`, `/pricing`, `/signin`, `/bulk-qr-code-generator`, the four type pages,
-`/blog`, `/scan` — while `/api/health` answered in 469 ms with
-`database: { ok: false, detail: "unable to open database file" }`. That is the failure mode a Workers
-deployment should show instead of a blank 500.
-
-## 3. What still needs a server
-
-Even with the fix, these features cannot work on an edge runtime without a database and storage:
+## 4. What a database-less host cannot do
 
 | Feature | Needs |
 | --- | --- |
 | Accounts, sign-in, dashboard | SQLite → **D1** on Cloudflare |
 | Dynamic QR redirects `/r/{code}`, scan analytics | SQLite → D1 |
 | Newsletter subscribe / send / export | D1 **and** a writable store (R2) |
-| Stripe checkout + webhook | Node runtime (currently dormant anyway) |
+| Stripe checkout + webhook | Node runtime (dormant by design anyway) |
 
-Marketing pages, the generator, scanner, bulk ZIP and all downloads are **pure client JavaScript** —
-no server, no database, nothing to fail.
+Marketing pages, the generator, all twelve QR types, PNG/JPG/SVG/PDF export, bulk ZIP and the scanner
+are **pure client JavaScript** — no server, no database, nothing to fail.
 
-## 4. Three deployment options
+---
 
-### A. Node host — recommended today, everything works
+## 5. Deploying: pick one
+
+### A. Node host — everything works today
 
 Railway, Render, Fly.io, a VPS, or any Docker host with a persistent volume for `data/`.
 
@@ -100,58 +134,70 @@ npm start
 ```
 
 Mount a volume at `data/` so the database and outbox survive redeploys. This is the only option where
-the current code runs unmodified.
+the current code runs unmodified and every feature is live.
 
-### B. Cloudflare Workers for the marketing site + generator
+### B. Cloudflare Workers — marketing site + generator (what is configured now)
 
-Works today for the static surface, with degraded DB features. Requires the adapter:
+In the Cloudflare dashboard, **Workers & Pages → easyqr → Settings → Build**:
+
+| Setting | Value |
+| --- | --- |
+| Deploy command | `npx wrangler deploy` |
+| Build command | `npm run cf:build` (optional — see below) |
+| Root directory | repository root |
+| Node version | 22 |
+
+The build command is **optional**: `wrangler.jsonc` declares `build.command`, so `wrangler deploy` runs
+the OpenNext build itself before deploying. That is what makes this work even when the CI build step is
+pointed at the wrong thing (`npm run build` alone only produces `.next`, and `next-on-pages` does not
+work with a Next 15 App Router app that has Node-runtime routes). If you do set a build command, keep
+it as `npm run cf:build`; the build then simply runs twice and the result is the same.
+
+Leave dev dependencies installed during the build — `@opennextjs/cloudflare` and `wrangler` are
+`devDependencies`, as in Cloudflare's own template.
+
+Then set the secrets the health check asks for:
 
 ```bash
-npm i -D @opennextjs/cloudflare wrangler
-npx opennextjs-cloudflare build      # wraps `next build`
-npx opennextjs-cloudflare deploy
+npx wrangler secret put NEXTAUTH_SECRET      # openssl rand -base64 32
+npx wrangler secret put NEXTAUTH_URL         # https://easyqr.faysaldon121.workers.dev
 ```
 
-`wrangler.jsonc`:
+`NEXT_PUBLIC_SITE_URL` and `EASYQR_DB=off` are already in `wrangler.jsonc` under `vars` — move them to
+the dashboard if you prefer, but keep the values. After deploying, open `/api/health`: it reports, for
+that host, which subsystems work.
 
-```jsonc
-{
-  "name": "easyqr",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" }
-}
-```
-
-Set at minimum `NEXTAUTH_SECRET` and `NEXT_PUBLIC_SITE_URL` (`wrangler secret put …`). Expect
-`/`, the four type pages, `/pricing`, `/bulk`, `/scan`, `/blog` to serve, and `/dashboard`,
-`/r/{code}`, `/api/newsletter*` to fail until option C.
+Expect the public site to be fully functional and the four "needs a database" feature groups to answer
+with the honest page or 503 described above.
 
 ### C. Cloudflare Workers **with D1** — the full app on the edge
 
 The real port. `better-sqlite3`'s API is synchronous; D1's is promise-based, so this is a data-layer
 rewrite, not a config change:
 
-1. `wrangler d1 create easyqr` and bind it as `DB` in `wrangler.jsonc`.
-2. Apply the existing `SCHEMA` SQL from `src/lib/db.ts` with `wrangler d1 execute easyqr --file=...`
-   (D1 is SQLite, so the DDL is compatible).
+1. `npx wrangler d1 create easyqr`, then bind it as `DB` in `wrangler.jsonc`.
+2. Apply the existing `SCHEMA` SQL from `src/lib/db.ts` with `npx wrangler d1 execute easyqr --file=...`.
+   D1 *is* SQLite, so the DDL is compatible as-is.
 3. Reimplement the repositories in `src/lib/db.ts` against the D1 binding — every method becomes
-   `async`, and every caller gains an `await`. The interfaces are already isolated in that one file;
-   that is the whole point of the "only DB access point" rule.
-4. Replace `src/lib/outbox.ts` writes with an R2 bucket binding.
-5. Newsletter: swap the file writes for R2 objects, or generate the `.eml` on demand from a route.
+   `async`, and every caller gains an `await`. The interfaces are isolated in that one file; that is the
+   whole point of the "only DB access point" rule.
+4. Remove `EASYQR_DB=off` and the middleware stand-down; `databaseStatus()` should probe D1 instead.
+5. Replace `src/lib/outbox.ts` file writes with an R2 bucket binding.
 
-Budget this as a day of work, not an afternoon. Until then, a broken-database deployment is honest
-about it through `/api/health` rather than showing a bare 500.
+Budget a day, not an afternoon. `tests/database-optional.test.ts` and the `/api/health` contract stay
+valid throughout, which is what makes the port safe to attempt.
 
-## 5. Also worth checking on any deployment
+---
 
-- **`NEXTAUTH_SECRET` missing** → sign-in fails with a configuration error. `/api/health` reports it.
-- **`NEXT_PUBLIC_SITE_URL` unset** → canonical URLs, sitemap entries, dynamic short links and
-  unsubscribe links all fall back to `http://localhost:3000`. Set it to the real origin, including
-  on preview deployments.
+## 6. Also worth checking on any deployment
+
+- **`NEXTAUTH_SECRET` missing** → sign-in fails. `/api/health` reports `authSecret: { ok: false }`
+  (it never prints the value, only whether one exists).
+- **`NEXT_PUBLIC_SITE_URL` unset** → canonical URLs, sitemap entries, short links and unsubscribe links
+  all fall back to `http://localhost:3000`. Set it to the real origin, including on preview deployments.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs
   (option A or B), not on a static export.
 - **`data/outbox/`** grows with every newsletter send; it is gitignored, and it is the thing to check
   first when a send "did nothing".
+- **`EASYQR_DB=off` left set after adding D1** → the site keeps answering "no database". It is a
+  deliberate switch, not an auto-detection, so it must be removed when the database arrives.

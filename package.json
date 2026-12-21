@@ -2,7 +2,7 @@
   "name": "easyqr",
   "version": "1.0.0",
   "private": true,
-  "description": "EasyQR \u2014 free online QR code generator with live preview, customization, dynamic QR codes and scan analytics.",
+  "description": "EasyQR — free online QR code generator with live preview, customization, dynamic QR codes and scan analytics.",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "db:seed": "node --import tsx scripts/seed.ts",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
@@ -24,7 +27,7 @@
     "jszip": "^3.10.2",
     "lucide-react": "^1.94.0",
     "nanoid": "^6.0.2",
-    "next": "^15.5.29",
+    "next": "^15.5.31",
     "next-auth": "^4.24.15",
     "qr-code-styling": "^1.9.2",
     "qrcode": "^1.5.4",
@@ -36,6 +39,7 @@
     "zod": "3.24.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/mdx": "^2.0.14",
@@ -45,6 +49,7 @@
     "@types/react-dom": "19.0.2",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "wrangler": "^4.176.0"
   }
 }
