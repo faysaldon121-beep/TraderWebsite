@@ -48,6 +48,7 @@ export default function BlogIndex() {
           <Link href="/vcard-qr-code-generator" className="btn-secondary px-3 py-1.5">vCard codes</Link>
           <Link href="/scan" className="btn-secondary px-3 py-1.5">Scanner</Link>
           <Link href="/pricing" className="btn-secondary px-3 py-1.5">Pricing</Link>
+          <Link href="/newsletter" className="btn-secondary px-3 py-1.5">Get the letter</Link>
         </div>
       </div>
       <p className="mt-8 text-xs text-zinc-500">This blog is built with MDX — new posts are plain markdown files under <code>src/app/blog</code>.</p>

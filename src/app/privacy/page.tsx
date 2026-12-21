@@ -54,6 +54,15 @@ export default function PrivacyPage() {
         <li><strong>Optional:</strong> nothing is set until you accept analytics in the cookie banner. Analytics are aggregate and cookieless.</li>
       </ul>
 
+      <h2>The mailing list</h2>
+      <p>
+        Signing up for the newsletter stores one thing: your email address, the date, and which form you used (site
+        footer or the newsletter page). Signup is single opt-in, so the address is subscribed immediately, and every
+        email contains a one-click unsubscribe link. If you unsubscribe we keep the address on a suppression list so a
+        later import cannot add you back — nothing else is stored about you, and the list is never sold, shared or
+        used for anything except the letter itself. Ask us at any time and we will delete the record entirely.
+      </p>
+
       <h2>Your rights</h2>
       <p>
         You can export your codes, delete individual codes, or delete your whole account at any time by emailing{" "}

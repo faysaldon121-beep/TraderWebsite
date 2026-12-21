@@ -19,6 +19,7 @@ const PAGES = [
   "/bulk-qr-code-generator",
   "/scan",
   "/pricing",
+  "/newsletter",
   "/blog",
   "/wifi-qr-code-generator",
   "/vcard-qr-code-generator",

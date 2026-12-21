@@ -7,7 +7,8 @@ import { LIMITS } from "@/lib/plan";
 import QrLibrary, { type LibraryCode } from "@/components/dashboard/qr-library";
 import { formatQrData, type QrType } from "@/lib/qr-data";
 import { DEFAULT_STYLE, type QrStyle } from "@/lib/qr-style";
-import { BarChart3, Link2, QrCode, Sparkles, ArrowRight } from "lucide-react";
+import { BarChart3, Link2, QrCode, Sparkles, ArrowRight, Mail } from "lucide-react";
+import { isNewsletterAdmin } from "@/lib/newsletter";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     };
   });
 
+  const showNewsletter = isNewsletterAdmin(user);
+
   const stats = [
     { icon: QrCode, label: "Saved codes", value: rows.length, sub: "static + dynamic" },
     { icon: Link2, label: "Dynamic codes", value: `${dynamicCount}${Number.isFinite(limits.dynamic) ? ` / ${limits.dynamic}` : ""}`, sub: user.plan === "pro" ? "unlimited" : "free plan" },
@@ -57,7 +60,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {user.email} · <span className="font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{user.plan}</span> plan
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {showNewsletter && (
+            <Link href="/dashboard/newsletter" className="btn-secondary">
+              <Mail className="h-4 w-4" aria-hidden /> Newsletter
+            </Link>
+          )}
           <Link href="/" className="btn-secondary">New static code</Link>
           <Link href="/pricing" className="btn-primary">{user.plan === "pro" ? "Manage billing" : "Upgrade"} <ArrowRight className="h-4 w-4" /></Link>
         </div>

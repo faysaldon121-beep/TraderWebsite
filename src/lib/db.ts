@@ -32,6 +32,15 @@ export interface ScanRow {
 }
 export interface PresetRow { id: string; user_id: string; name: string; style: string; created_at: string }
 export interface FolderRow { id: string; user_id: string; name: string }
+export type SubscriberStatus = "confirmed" | "unsubscribed";
+export interface SubscriberRow {
+  id: string; email: string; name: string | null; status: SubscriberStatus;
+  token: string; source: string | null; created_at: string; unsubscribed_at: string | null;
+}
+export interface NewsletterRow {
+  id: string; subject: string; body: string; sent_at: string | null;
+  recipient_count: number; outbox_path: string | null; created_at: string;
+}
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS User (
@@ -65,6 +74,16 @@ CREATE TABLE IF NOT EXISTS Folder (
 CREATE TABLE IF NOT EXISTS Subscription (
   id TEXT PRIMARY KEY, user_id TEXT UNIQUE NOT NULL, stripe_subscription_id TEXT UNIQUE,
   status TEXT NOT NULL DEFAULT 'inactive', current_period_end TEXT
+);
+CREATE TABLE IF NOT EXISTS Subscriber (
+  id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT,
+  status TEXT NOT NULL DEFAULT 'confirmed', token TEXT UNIQUE NOT NULL,
+  source TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), unsubscribed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS Newsletter (
+  id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL,
+  sent_at TEXT, recipient_count INTEGER NOT NULL DEFAULT 0, outbox_path TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS Report (
   id TEXT PRIMARY KEY, user_id TEXT, qr_id TEXT, url TEXT, reason TEXT NOT NULL,
@@ -237,5 +256,77 @@ export const subscriptions = {
       db.prepare("INSERT INTO Subscription (id, user_id, status, stripe_subscription_id, current_period_end) VALUES (?,?,?,?,?)")
         .run(cuid(), userId, status, stripeSubscriptionId ?? null, currentPeriodEnd ?? null);
     }
+  },
+};
+
+/* ------------------------------- newsletter ------------------------------- */
+export const subscribers = {
+  byEmail(email: string): SubscriberRow | undefined {
+    return db.prepare("SELECT * FROM Subscriber WHERE email = ?").get(email.trim().toLowerCase()) as SubscriberRow | undefined;
+  },
+  byToken(token: string): SubscriberRow | undefined {
+    return db.prepare("SELECT * FROM Subscriber WHERE token = ?").get(token) as SubscriberRow | undefined;
+  },
+  /**
+   * Single opt-in: an address is confirmed the moment it is stored.
+   * Returns which of the three things happened so the UI can stay honest about it.
+   */
+  subscribe(input: { email: string; name?: string | null; source?: string | null }):
+    { status: "created" | "already" | "resubscribed"; subscriber: SubscriberRow } {
+    const email = input.email.trim().toLowerCase();
+    const existing = this.byEmail(email);
+    if (existing) {
+      if (existing.status === "confirmed") return { status: "already", subscriber: existing };
+      db.prepare("UPDATE Subscriber SET status = 'confirmed', unsubscribed_at = NULL WHERE id = ?").run(existing.id);
+      return { status: "resubscribed", subscriber: this.byEmail(email)! };
+    }
+    const id = cuid();
+    const token = crypto.randomBytes(18).toString("base64url");
+    db.prepare("INSERT INTO Subscriber (id, email, name, status, token, source, created_at) VALUES (?,?,?,?,?,?,?)")
+      .run(id, email, input.name ?? null, "confirmed", token, input.source ?? null, nowIso());
+    return { status: "created", subscriber: this.byEmail(email)! };
+  },
+  /** Idempotent: unsubscribing twice is not an error. */
+  unsubscribeByToken(token: string): SubscriberRow | undefined {
+    const row = this.byToken(token);
+    if (!row) return undefined;
+    if (row.status !== "unsubscribed") {
+      db.prepare("UPDATE Subscriber SET status = 'unsubscribed', unsubscribed_at = ? WHERE id = ?").run(nowIso(), row.id);
+    }
+    return this.byToken(token)!;
+  },
+  list(options: { status?: SubscriberStatus; limit?: number } = {}): SubscriberRow[] {
+    const where = options.status ? "WHERE status = ?" : "";
+    const params: unknown[] = options.status ? [options.status] : [];
+    params.push(options.limit ?? 500);
+    return db.prepare(`SELECT * FROM Subscriber ${where} ORDER BY created_at DESC LIMIT ?`).all(...params) as SubscriberRow[];
+  },
+  counts(): { total: number; confirmed: number; unsubscribed: number } {
+    const row = db.prepare(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed,
+              SUM(CASE WHEN status = 'unsubscribed' THEN 1 ELSE 0 END) AS unsubscribed
+       FROM Subscriber`
+    ).get() as { total: number; confirmed: number | null; unsubscribed: number | null };
+    return { total: row.total, confirmed: row.confirmed ?? 0, unsubscribed: row.unsubscribed ?? 0 };
+  },
+};
+
+export const newsletters = {
+  create(input: { subject: string; body: string }): NewsletterRow {
+    const id = cuid();
+    db.prepare("INSERT INTO Newsletter (id, subject, body, created_at) VALUES (?,?,?,?)")
+      .run(id, input.subject, input.body, nowIso());
+    return this.byId(id)!;
+  },
+  byId(id: string): NewsletterRow | undefined {
+    return db.prepare("SELECT * FROM Newsletter WHERE id = ?").get(id) as NewsletterRow | undefined;
+  },
+  list(limit = 20): NewsletterRow[] {
+    return db.prepare("SELECT * FROM Newsletter ORDER BY created_at DESC LIMIT ?").all(limit) as NewsletterRow[];
+  },
+  markSent(id: string, input: { recipientCount: number; outboxPath: string }) {
+    db.prepare("UPDATE Newsletter SET sent_at = ?, recipient_count = ?, outbox_path = ? WHERE id = ?")
+      .run(nowIso(), input.recipientCount, input.outboxPath, id);
   },
 };
