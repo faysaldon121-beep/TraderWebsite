@@ -71,7 +71,7 @@ Root and dashboard `error.tsx` boundaries catch the case where a database *exist
 | File | Purpose |
 | --- | --- |
 | `open-next.config.ts` | `defineCloudflareConfig({})` — default ISR cache is in-memory, no KV binding to provision |
-| `wrangler.jsonc` | worker name `easyqr`, `main: .open-next/worker.js`, `compatibility_flags: ["nodejs_compat"]`, assets binding, `EASYQR_DB=off`, `NEXT_PUBLIC_SITE_URL` |
+| `wrangler.jsonc` | worker name `easyqr`, `main: .open-next/worker.js`, `compatibility_flags: ["nodejs_compat"]`, assets binding, `EASYQR_DB=off`, `NEXT_PUBLIC_SITE_URL`, and `build.command: npm run cf:build` so that **`npx wrangler deploy` builds the Worker itself** |
 | `package.json` | `cf:build`, `cf:preview`, `cf:deploy` scripts |
 | `@opennextjs/cloudflare` + `wrangler` | dev dependencies (also required `next` ≥ 15.5.31 — bumped) |
 
@@ -94,6 +94,10 @@ npx wrangler dev --local            → workerd, port 8787
 | `/r/abc123` | **503** | "This link is unavailable" |
 
 Before this change, on the same runtime: `/dashboard`, `/r/abc123` and `/api/me` were all **500**.
+
+`npx wrangler deploy --dry-run` was then run against the committed config and printed
+`[custom build] OpenNext build complete.` followed by `Total Upload: 11413.33 KiB / gzip: 2655.62 KiB`
+— i.e. the deploy command builds the Worker and the bundle fits the free plan's 3 MB gzipped limit.
 
 The Node path was re-verified unchanged afterwards: `npm run build` (23 static routes),
 `npm test` **95/95**, and on a Node server `/signin` still renders the real form, `/dashboard` still
@@ -138,10 +142,19 @@ In the Cloudflare dashboard, **Workers & Pages → easyqr → Settings → Build
 
 | Setting | Value |
 | --- | --- |
-| Build command | `npm run cf:build` (that is `opennextjs-cloudflare build`) |
 | Deploy command | `npx wrangler deploy` |
+| Build command | `npm run cf:build` (optional — see below) |
 | Root directory | repository root |
 | Node version | 22 |
+
+The build command is **optional**: `wrangler.jsonc` declares `build.command`, so `wrangler deploy` runs
+the OpenNext build itself before deploying. That is what makes this work even when the CI build step is
+pointed at the wrong thing (`npm run build` alone only produces `.next`, and `next-on-pages` does not
+work with a Next 15 App Router app that has Node-runtime routes). If you do set a build command, keep
+it as `npm run cf:build`; the build then simply runs twice and the result is the same.
+
+Leave dev dependencies installed during the build — `@opennextjs/cloudflare` and `wrangler` are
+`devDependencies`, as in Cloudflare's own template.
 
 Then set the secrets the health check asks for:
 

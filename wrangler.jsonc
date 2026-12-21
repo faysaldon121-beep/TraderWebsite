@@ -4,6 +4,13 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // `wrangler deploy` runs this first, so a deploy works even when the CI build
+  // step is not configured (Cloudflare Workers Builds otherwise has no idea that
+  // Next.js needs the OpenNext adapter to produce a Worker).
+  "build": {
+    "command": "npm run cf:build",
+    "cwd": "."
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

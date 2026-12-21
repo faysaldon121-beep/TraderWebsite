@@ -278,6 +278,7 @@ The repo now ships the OpenNext adapter config (`open-next.config.ts`, `wrangler
 npm run cf:build      # opennextjs-cloudflare build
 npm run cf:deploy     # opennextjs-cloudflare deploy  (= wrangler deploy)
 npm run cf:preview    # local workerd preview
+npx wrangler deploy   # works on its own: wrangler.jsonc declares build.command
 ```
 
 Edge runtimes cannot load `better-sqlite3`, so the app is split by design: the whole public surface
