@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <li><strong>Email address</strong> (and name/avatar if you sign in with Google) to identify your account.</li>
         <li><strong>Password hash</strong> — bcrypt with a per-user salt. We never see your password.</li>
         <li><strong>Saved QR codes</strong> — the data and style you explicitly choose to save.</li>
-        <li><strong>Billing identifiers</strong> — a Stripe customer ID if you upgrade. Card details never touch our servers.</li>
+        <li><strong>Payment data</strong> — none. The service takes no payments, so we hold no card details and no billing identifiers.</li>
       </ul>
       <h3>Dynamic QR scans</h3>
       <p>
@@ -51,8 +51,21 @@ export default function PrivacyPage() {
       <h2>Cookies</h2>
       <ul>
         <li><strong>Essential:</strong> a session cookie when you sign in, and a short-lived unlock cookie for password-protected links.</li>
-        <li><strong>Optional:</strong> nothing is set until you accept analytics in the cookie banner. Analytics are aggregate and cookieless.</li>
+        <li><strong>Optional:</strong> none. The traffic measurement we use sets no cookies; your choice is stored in your browser&apos;s <code>localStorage</code>, not on our server.</li>
       </ul>
+
+      <h2>Traffic measurement</h2>
+      <p>
+        If you accept analytics in the cookie banner, the page loads <strong>Cloudflare Web Analytics</strong>. It is
+        cookieless, does not fingerprint the device, does not build a profile and does not follow you to other sites. What we
+        see is aggregate: page views, referrer domain, country and device type. If you decline, the script is never
+        requested — the choice is enforced in the page, not merely recorded.
+      </p>
+      <p>
+        We use it for one purpose: to know which pages lead people to download a QR code. It is not advertising, it is not
+        shared with advertisers, and it cannot be used to identify you. If you want the exact figures removed, clear
+        <code>easyqr-cookie-consent</code> in your browser storage and the beacon stops on the next load.
+      </p>
 
       <h2>The mailing list</h2>
       <p>

@@ -3,9 +3,10 @@ import Link from "next/link";
 import Generator from "@/components/generator/generator";
 import AdSlot from "@/components/ad-slot";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import SoftwareAppJsonLd from "@/components/jsonld/software-app";
 
 export const metadata: Metadata = {
-  title: "EasyQR — Free QR Code Generator with Custom Designs & Analytics",
+  title: "EasyQR — Free QR Code Generator with Custom Designs",
   description:
     "Create a custom QR code in seconds. URLs, Wi-Fi, vCard, WhatsApp, SMS, events and more. Live preview, logo, colours, PNG/SVG/PDF downloads — free, no watermark, no signup.",
   alternates: { canonical: "/" },
@@ -17,7 +18,7 @@ const SPECS = [
   { n: "02", title: "Designed, not just generated", body: "Dots, eyes, gradients, logos, frames — with a live contrast check that tells you when a colour will fail in print." },
   { n: "03", title: "Static codes never expire", body: "The data lives inside the image. No subscription sits between your poster and the person scanning it." },
   { n: "04", title: "Export at any size", body: "PNG to 4000px, true vector SVG, JPG, print-ready PDF, or straight to the clipboard." },
-  { n: "05", title: "Tracking when you want it", body: "Optional dynamic codes count scans by country, device and day — and let you fix the link after printing." },
+  { n: "05", title: "Twelve formats, one editor", body: "Link, Wi-Fi, vCard, SMS, WhatsApp, email, phone, location, social, event, payment or plain text — same preview, same export." },
   { n: "06", title: "Quiet by default", body: "No watermark, no upsell on the download button, and IP addresses are stored only as a hash." },
 ];
 
@@ -36,10 +37,10 @@ const GUIDES = [
 
 const FAQS = [
   { q: "Are EasyQR codes really free?", a: "Yes. Every QR type, every download format (PNG, JPG, SVG, PDF) and unlimited scans are free for static codes. There is no watermark and no trial timer." },
-  { q: "Do the QR codes expire?", a: "Static QR codes never expire — the destination is encoded inside the image itself. Dynamic QR codes only stop working if you disable them or set an expiry date." },
+  { q: "Do the QR codes expire?", a: "No. The destination is encoded inside the image itself, so the code keeps working for as long as the thing it points at exists — even if EasyQR disappeared tomorrow." },
   { q: "Can I add a logo to my QR code?", a: "Yes. Upload a PNG, JPG or SVG logo, set its size, and we automatically raise error correction to H so the code still scans reliably." },
-  { q: "What is the difference between static and dynamic QR codes?", a: "A static QR encodes its content directly and can never be changed. A dynamic QR encodes a short EasyQR link that redirects to your destination, so you can edit the URL later and see scan analytics." },
-  { q: "Do I need an account?", a: "No account is needed to generate or download any static QR code. Signing in is optional and only needed to save codes, use folders, create dynamic codes or view analytics." },
+  { q: "Can I use the codes commercially?", a: "Yes. Whatever you generate is yours to print, sell, laminate or hand to a client. No attribution, no licence fee, and we do not ask you to sign anything." },
+  { q: "Do I need an account?", a: "No. Generate, style and download without signing up. An account only exists for keeping a library of codes and folders across visits." },
   { q: "Do these QR codes work with iPhone and Android cameras?", a: "Yes. Codes are generated to the ISO/IEC 18004 standard and our automated tests decode the output with jsQR to verify every type scans correctly." },
 ];
 
@@ -53,6 +54,7 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <SoftwareAppJsonLd />
 
       {/* ---- Hero: left-aligned, one accent, the tool sits where the promise ends ---- */}
       <section className="border-b border-zinc-200 dark:border-zinc-800">
@@ -102,11 +104,11 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">What you get</p>
             <h2 id="why-heading" className="mt-3">
-              The free plan is the whole generator.
+              Everything here is free.
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300">
-              Paid features exist only for things that cost us money to run: a redirect, a database row, a scan log.
-              Drawing a QR code costs nothing, so we do not charge for it.
+              No account, no watermark, no trial timer, no per-scan charge. Every format, every colour, every export —
+              use it for as many codes as you like, for as long as you like.
             </p>
           </div>
           <dl className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
@@ -193,25 +195,6 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-        </section>
-
-        {/* ---- Dynamic upsell: one line, one action ---- */}
-        <section className="my-14 rounded-lg bg-zinc-900 px-6 py-10 text-zinc-100 sm:px-10" aria-labelledby="dynamic-heading">
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div>
-              <p className="eyebrow text-zinc-400">Optional</p>
-              <h2 id="dynamic-heading" className="mt-2 text-xl text-white sm:text-2xl">
-                Need to change a link after printing?
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-300">
-                Dynamic codes let you edit the destination, set an expiry date and see how many scans you got. Three are
-                included; nothing you have already printed is switched off if you stop paying.
-              </p>
-            </div>
-            <Link href="/pricing" className="btn-primary shrink-0 bg-white text-zinc-900 hover:bg-zinc-200">
-              See what&apos;s included <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
         </section>
 
         {/* ---- FAQ ---- */}

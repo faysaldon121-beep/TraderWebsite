@@ -20,11 +20,11 @@ optionally to save codes, create **dynamic QR codes** with editable destinations
 | **Dashboard** | Saved codes with live thumbnails, rename, duplicate, delete, folders, search, short-link copy |
 | **Dynamic QR** | `/r/{code}` short links, editable destination, enable/disable, expiry date, password gate, 302 redirects |
 | **Analytics** | Total & unique (hashed-IP) scans, 30-day chart, country, city, device, OS, browser breakdowns |
-| **Bulk** | CSV upload → ZIP of SVGs + manifest, built **entirely in the browser** (no upload, no queue). 20 free / 1000 Pro |
+| **Bulk** | CSV upload → ZIP of SVGs + manifest, built **entirely in the browser** (no upload, no queue). Up to 20 codes per batch |
 | **Newsletter** | Signup in the footer and on `/newsletter`, subscriber list, Markdown composer at `/dashboard/newsletter`, one-click unsubscribe, CSV export. Sends are written as real `.eml` files to a file outbox — no provider, nothing claims to be delivered |
 | **Scanner** | `/scan` camera + image upload decoding with jsQR, phishing heuristics (shorteners, raw IPs, punycode, http, `javascript:`) |
-| **Monetization** | Stripe Checkout + billing portal + signed webhook, server-enforced plan limits |
-| **SEO/Growth** | 4 server-rendered type landing pages with FAQ + HowTo JSON-LD, sitemap, robots, OG image, MDX blog, AdSense-ready slots (never shown to Pro), GDPR cookie banner, privacy/terms/contact |
+| **Monetization** | None visible: the product is presented as free. The paid tier still exists in code (plan limits, Stripe Checkout, billing portal, signed webhook) but is dormant — see §11 |
+| **SEO/Growth** | 4 server-rendered type landing pages with FAQ + HowTo JSON-LD, sitemap, robots, OG image, MDX blog, GDPR cookie banner, privacy/terms/contact. AdSense-ready slots render only when `NEXT_PUBLIC_ADSENSE_CLIENT` is set |
 | **Design** | "Ink & paper" system: serif display type, one burnt-orange accent, hairline rules instead of card grids, light/dark mode, 44px targets, permanent focus rings, reduced-motion-safe. See [`docs/design-system.md`](docs/design-system.md) |
 | **Brand** | EasyQR — a 3×3 grid mark, `EasyQR` never `Easy QR`. Renamed from "Scanly" on 19 Dec 2026 |
 
@@ -90,7 +90,8 @@ See `.env.example`. Required for a full local setup:
 | `NEXTAUTH_SECRET` | Session/JWT signing + HMAC salt for IP hashing and the link-unlock cookie |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google sign-in (button hides when unset) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRO_PRICE_ID` | Optional Pro billing |
-| `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional AdSense publisher id (slots render only when set; never for Pro) |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional AdSense publisher id (slots render only when set) |
+| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | Optional Cloudflare Web Analytics token. Set at **build** time. The beacon loads only for visitors who accepted the cookie banner; unset means no analytics at all |
 | `OUTBOX_DIR` | Where newsletter sends are written as `.eml` files (default `./data/outbox`) |
 | `NEWSLETTER_ADMIN_EMAILS` | Comma-separated addresses allowed to read the list and send. Empty = open in development, closed in production |
 
@@ -150,13 +151,15 @@ src/
     bulk-qr-code-generator/     list → ZIP tool (renders every code in the tab)
     newsletter/                 public signup page + unsubscribe confirm
     dashboard/newsletter/       subscriber list, composer, send history, outbox
-    pricing/                    plans, comparison table, Stripe checkout
+    pricing/                    plans + comparison table — UNLISTED: noindex, not in the nav,
+                                sitemap or any internal link; kept so old URLs still resolve
     dashboard/                  saved codes, folders, per-code settings
     dashboard/qr/[id]/          analytics: chart + country/city/device/OS/browser
     signin/                     credentials + Google
     r/[code]/route.ts           dynamic redirect (302), scan logging, password gate
     blog/                       MDX blog (+ /blog index) — GFM tables enabled via remark-gfm;
                                 each post links 2 posts + 2 tools via <RelatedPosts>
+    compare/                    five dated vendor comparisons + index (buyer-stage SEO)
     privacy/ terms/ contact/    legal + support
     api/
       auth/[...nextauth]        NextAuth handler
@@ -306,7 +309,49 @@ The full diagnosis, dashboard build settings, secrets checklist and the D1 port 
 | 2 | Customization, logo, frames, PDF/JPG, contrast checks | Done |
 | 3 | Accounts, dashboard, saved codes, folders, presets | Done |
 | 4 | Dynamic QR, redirect, analytics, expiry/password/disable | Done |
-| 5 | Bulk (client-side), scanner, pricing/Stripe, SEO pages, blog, ads, cookie banner | Done |
+| 5 | Bulk (client-side), scanner, SEO pages, blog, cookie banner | Done |
+| 6 | Positioning: free-only site, pricing page unlisted, paid tier dormant | Done |
+| 7 | Growth: consent-gated analytics, scan→generator CTA, free-proof block, SoftwareApplication schema, mobile download CTA, five comparison pages | Done |
+
+## 10a. Measurement
+
+`src/components/analytics.tsx` loads Cloudflare Web Analytics **only** when both are true: the build has
+`NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, and that visitor accepted analytics in the cookie banner (declining means the
+beacon is never requested). Cloudflare's beacon sets no cookies and collects no personal data; the consent gate
+exists because the privacy page promises a choice.
+
+What it measures: page views, top pages, referrer domains, country, device and Core Web Vitals.
+What it cannot measure, per Cloudflare's documentation (checked 19 Dec 2026): custom events, UTM parameters,
+sessions or visitor paths. So there is no download-conversion number yet — the upgrade path is Zaraz (free for
+1M events/month), which also has a consent workflow. `docs/growth-competitor-and-funnel.md` §6 has the detail.
+
+Two setup notes when creating the Web Analytics site in the Cloudflare dashboard: choose **"Enable"**, not
+"Enable, excluding visitor data in the EU", or EEA/UK/Swiss visitors are dropped even though they consent here;
+and use **JS snippet installation**, because the beacon is loaded by the app, not injected by the proxy.
+
+## 11. Positioning: free only, paid tier dormant
+
+The site sells nothing. There is no "Pricing" link, no upgrade button, no plan or price in any copy,
+and `/pricing` is `noindex`, absent from `sitemap.xml` and unlinked from every page — it still answers
+200 so old URLs and bookmarks do not break.
+
+What stays in the codebase, ready to switch on:
+
+- `src/lib/plan.ts` — plan limits (`free`: 3 dynamic codes, 20 per bulk batch). `/api/dynamic` still
+  enforces them server-side.
+- `src/app/pricing/` — the Free/Pro comparison table and `UpgradeButton`, reachable by direct URL.
+- `src/app/api/checkout`, `src/app/api/webhook/stripe` — dormant; they return `503 not configured`
+  until the Stripe keys exist.
+- `users.plan` column — still grantable by hand.
+
+To re-launch the paid tier: restore the "Pricing" entry in `src/components/site-header.tsx` and
+`site-footer.tsx`, add `/pricing` back to `src/app/sitemap.ts`, drop the `robots` override in
+`src/app/pricing/page.tsx`, and update `tests/free-positioning.test.ts` (it fails on purpose if any of
+those come back without the copy to support them).
+
+Marketing content is unchanged and still published: the five blog posts, their competitor cost tables
+and the generator landing pages. Being free does not weaken those arguments — the cost comparison is
+about what *other* vendors charge.
 
 ## 10. Known limitations
 

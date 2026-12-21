@@ -17,7 +17,6 @@ const COLS = [
       { href: "/", label: "QR generator" },
       { href: "/scan", label: "QR scanner" },
       { href: "/bulk-qr-code-generator", label: "Generate in bulk" },
-      { href: "/pricing", label: "Pricing" },
     ],
   },
   {
@@ -27,6 +26,7 @@ const COLS = [
       { href: "/blog/what-a-qr-code-subscription-really-costs", label: "What it really costs" },
       { href: "/blog/why-wont-my-qr-code-scan", label: "Why won't it scan?" },
       { href: "/blog/static-vs-dynamic-qr-codes", label: "Static vs dynamic" },
+      { href: "/compare", label: "Compare platforms" },
     ],
   },
   {

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   // Server-side plan enforcement.
   const limit = LIMITS[user.plan].dynamic;
   if (users.countQr(user.id, true) >= limit)
-    return NextResponse.json({ error: `Your ${user.plan} plan allows ${limit} dynamic QR codes. Upgrade to Pro for unlimited.`, upgrade: true }, { status: 403 });
+    return NextResponse.json({ error: `This account can hold ${limit} dynamic QR codes.` }, { status: 403 });
 
   let shortCode = generateShortCode();
   for (let i = 0; qrCodes.shortCodeExists(shortCode); i++) {

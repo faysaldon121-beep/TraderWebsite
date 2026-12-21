@@ -7,11 +7,11 @@ import BulkTool from "./bulk-tool";
 export const metadata: Metadata = {
   title: "Bulk QR Code Generator — hundreds of codes from one list",
   description:
-    "Make one QR code per row of your spreadsheet and download them all as a ZIP. 20 free, 1,000 with Pro. Generated in your browser — nothing is uploaded.",
+    "Make one QR code per row of your spreadsheet and download them all as a ZIP. Free, no account, generated in your browser — nothing is uploaded.",
   alternates: { canonical: "/bulk-qr-code-generator" },
   openGraph: {
     title: "Bulk QR Code Generator — hundreds of codes from one list",
-    description: "One row per code, one ZIP at the end. 20 free, 1,000 with Pro. Nothing leaves your browser.",
+    description: "One row per code, one ZIP at the end. Free and unlimited, nothing leaves your browser.",
     url: "/bulk-qr-code-generator",
   },
 };

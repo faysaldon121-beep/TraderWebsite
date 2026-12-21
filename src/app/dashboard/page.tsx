@@ -7,17 +7,16 @@ import { LIMITS } from "@/lib/plan";
 import QrLibrary, { type LibraryCode } from "@/components/dashboard/qr-library";
 import { formatQrData, type QrType } from "@/lib/qr-data";
 import { DEFAULT_STYLE, type QrStyle } from "@/lib/qr-style";
-import { BarChart3, Link2, QrCode, Sparkles, ArrowRight, Mail } from "lucide-react";
+import { BarChart3, Link2, QrCode, Mail } from "lucide-react";
 import { isNewsletterAdmin } from "@/lib/newsletter";
 import { siteUrl as canonicalOrigin } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ upgraded?: string }> }) {
+export default async function DashboardPage() {
   const user = await getSessionUser();
   if (!user) redirect("/signin?next=/dashboard");
-  const { upgraded } = await searchParams;
 
   const rows = qrCodes.listByUser(user.id);
   const dynamicCount = rows.filter((r) => r.is_dynamic).length;
@@ -41,25 +40,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const stats = [
     { icon: QrCode, label: "Saved codes", value: rows.length, sub: "static + dynamic" },
-    { icon: Link2, label: "Dynamic codes", value: `${dynamicCount}${Number.isFinite(limits.dynamic) ? ` / ${limits.dynamic}` : ""}`, sub: user.plan === "pro" ? "unlimited" : "free plan" },
+    { icon: Link2, label: "Dynamic codes", value: `${dynamicCount}${Number.isFinite(limits.dynamic) ? ` / ${limits.dynamic}` : ""}`, sub: "included free" },
     { icon: BarChart3, label: "Total scans", value: totalScans.toLocaleString(), sub: "last 30 days shown per code" },
   ];
 
   return (
     <div className="container-x py-10">
-      {upgraded && (
-        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-          <p className="font-bold">You&apos;re on Pro — thanks!</p>
-          <p>Stripe confirms the payment by webhook; your plan updates as soon as it lands.</p>
-        </div>
-      )}
-
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your dashboard</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            {user.email} · <span className="font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{user.plan}</span> plan
-          </p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{user.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {showNewsletter && (
@@ -67,8 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <Mail className="h-4 w-4" aria-hidden /> Newsletter
             </Link>
           )}
-          <Link href="/" className="btn-secondary">New static code</Link>
-          <Link href="/pricing" className="btn-primary">{user.plan === "pro" ? "Manage billing" : "Upgrade"} <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/" className="btn-primary">New static code</Link>
         </div>
       </div>
 
@@ -81,10 +70,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ))}
       </dl>
 
-      {user.plan === "free" && dynamicCount >= LIMITS.free.dynamic && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm dark:border-brand-900 dark:bg-brand-950/40">
-          <p className="font-medium">You&apos;ve used all {LIMITS.free.dynamic} free dynamic codes. Static codes stay unlimited.</p>
-          <Link href="/pricing" className="btn-primary px-4 py-1.5 text-xs"><Sparkles className="h-3.5 w-3.5" /> Get unlimited</Link>
+      {dynamicCount >= limits.dynamic && (
+        <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm dark:border-brand-900 dark:bg-brand-950/40">
+          <p className="font-medium">
+            You&apos;ve created all {limits.dynamic} dynamic codes this account can hold. Static codes have no limit.
+          </p>
         </div>
       )}
 

@@ -3,7 +3,7 @@ import { Mail, ShieldAlert, MessagesSquare } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Contact EasyQR",
-  description: "Get help with a QR code, report an abusive dynamic link, or ask about team and education pricing.",
+  description: "Get help with a QR code, report a link that abuses the service, or suggest a feature.",
   alternates: { canonical: "/contact" },
 };
 
@@ -36,12 +36,12 @@ export default function ContactPage() {
         <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
           <li>For a support question: the short link (e.g. /r/abc123) or a screenshot of the code.</li>
           <li>For an abuse report: the short link, where you saw it, and what happened when you scanned.</li>
-          <li>For billing: the email address on your account — never send card numbers.</li>
+          <li>For an account question: the email address you signed up with — never send passwords.</li>
         </ul>
       </div>
 
       <p className="mt-6 text-xs text-zinc-500">
-        Non-profits, schools and registered charities get Pro free — write from your organisation address and we’ll set it up.
+        EasyQR is free for everyone, including schools, charities and non-profits — there is nothing to apply for.
       </p>
     </div>
   );

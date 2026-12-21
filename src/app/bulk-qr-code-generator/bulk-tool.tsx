@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { Download, FileUp, Loader2, AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
 import { bulkLimit, parseBulkCsv, type BulkRow } from "@/lib/bulk";
 import { useSession } from "@/components/use-session";
@@ -69,10 +68,9 @@ export default function BulkTool({ plan: planProp, limit: limitProp, signedIn }:
           <div>
             <h2 className="text-sm font-bold">1. Add your list</h2>
             <p className="text-xs text-zinc-500">
-              {plan === "pro" ? "Pro plan · up to 1,000 codes at once" : signedIn ? "Free plan · up to 20 codes at once" : "Not signed in · up to 20 codes at once"}
+              Up to {limit.toLocaleString()} codes at once{signedIn ? "" : " · no account needed"}
             </p>
           </div>
-          {plan === "free" && <Link href="/pricing" className="badge bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">Need 1000? Go Pro</Link>}
         </div>
         <label
           onDragOver={(e) => { e.preventDefault(); }}

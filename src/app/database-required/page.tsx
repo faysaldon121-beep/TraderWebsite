@@ -14,7 +14,7 @@ const WORKS = [
   "The generator and all twelve QR types, with live preview",
   "PNG, JPG, SVG, PDF, clipboard and print export — no watermark",
   "Bulk codes by list or CSV, zipped in your browser",
-  "The camera scanner, blog, pricing and every marketing page",
+  "The camera scanner, blog and every marketing page",
 ];
 
 const NEEDS_DATABASE = [

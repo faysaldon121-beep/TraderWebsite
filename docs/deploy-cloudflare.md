@@ -153,7 +153,8 @@ npx wrangler dev --local            → workerd, port 8787
 
 | Route | Status | Body |
 | --- | --- | --- |
-| `/`, `/pricing`, `/blog`, `/scan`, `/bulk-qr-code-generator`, 4 × type pages | **200** | real pages |
+| `/`, `/blog`, `/scan`, `/bulk-qr-code-generator`, 4 × type pages | **200** | real pages |
+| `/pricing` | **200**, `noindex, nofollow` | unlisted: kept for old URLs, not linked or in the sitemap |
 | `/api/health` | **200** | `database: { ok: false, detail: "Database unavailable: EASYQR_DB=off" }` |
 | `/api/me` | **200** | `{"signedIn":false,"plan":"free","limits":{"dynamic":3,"bulk":20,"scans":1000}}` |
 | `/dashboard`, `/dashboard/newsletter`, `/signin` | **200** | `/database-required` ("This deployment runs without a database") |
@@ -290,6 +291,11 @@ valid throughout, which is what makes the port safe to attempt.
   missing, trims a trailing slash or path, and falls back to localhost rather than throwing, so a sloppy
   value degrades the SEO tags instead of breaking the deploy. `/api/health` reports both what was
   configured and what it became.
+- **`NEXT_PUBLIC_CF_ANALYTICS_TOKEN` unset** → no analytics at all, by design. Set it as a *build* variable
+  (Settings → Build → Variables), not only as a runtime one: Next inlines `NEXT_PUBLIC_*` at build time. The
+  beacon additionally waits for the visitor to accept analytics in the cookie banner, so a token alone sends
+  nothing. Create the Web Analytics site with **"Enable"** rather than the EU-excluding default, and use
+  **JS snippet installation**.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs
   (option A or B), not on a static export.
 - **`data/outbox/`** grows with every newsletter send; it is gitignored, and it is the thing to check
