@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import ReadingStrip from "@/components/blog/reading-strip";
 import Link from "next/link";
-import { getSessionUser } from "@/lib/auth";
 import UpgradeButton from "./upgrade-button";
 import { Check, Minus } from "lucide-react";
 
@@ -25,9 +24,7 @@ const ROWS = [
   { feature: "Priority email support", free: false, pro: true },
 ];
 
-export default async function PricingPage() {
-  const user = await getSessionUser();
-  const isPro = user?.plan === "pro";
+export default function PricingPage() {
   return (
     <div className="container-x py-12">
       <div className="max-w-2xl">
@@ -63,7 +60,7 @@ export default async function PricingPage() {
               <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" /> {f}</li>
             ))}
           </ul>
-          <div className="mt-6"><UpgradeButton signedIn={!!user} isPro={isPro} /></div>
+          <div className="mt-6"><UpgradeButton /></div>
         </div>
       </div>
 

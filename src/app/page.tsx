@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Generator from "@/components/generator/generator";
-import { getSessionUser } from "@/lib/auth";
 import AdSlot from "@/components/ad-slot";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -44,9 +43,7 @@ const FAQS = [
   { q: "Do these QR codes work with iPhone and Android cameras?", a: "Yes. Codes are generated to the ISO/IEC 18004 standard and our automated tests decode the output with jsQR to verify every type scans correctly." },
 ];
 
-export default async function HomePage() {
-  const user = await getSessionUser();
-  const isPro = user?.plan === "pro";
+export default function HomePage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -91,14 +88,14 @@ export default async function HomePage() {
               <span className="text-[11px] text-zinc-500">Changes render as you type</span>
             </div>
             <div className="border border-zinc-200 p-4 dark:border-zinc-800 sm:p-6">
-              <Generator signedIn={!!user} />
+              <Generator />
             </div>
           </div>
         </div>
       </section>
 
       <div className="container-x">
-        <AdSlot slot="home-top" isPro={isPro} />
+        <AdSlot slot="home-top" />
 
         {/* ---- Spec list: two columns, hairlines, no card boxes ---- */}
         <section className="grid gap-8 border-b border-zinc-200 py-16 dark:border-zinc-800 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-16 md:py-24" aria-labelledby="why-heading">

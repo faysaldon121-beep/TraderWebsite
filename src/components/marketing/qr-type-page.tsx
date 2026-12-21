@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Generator from "@/components/generator/generator";
-import { getSessionUser } from "@/lib/auth";
 import { getPost } from "@/lib/posts";
 import type { QrType } from "@/lib/qr-data";
 import AdSlot from "@/components/ad-slot";
@@ -18,8 +17,7 @@ export interface TypePageConfig {
   reading?: string[];
 }
 
-export default async function QrTypePage({ config }: { config: TypePageConfig }) {
-  const user = await getSessionUser();
+export default function QrTypePage({ config }: { config: TypePageConfig }) {
   const reading = (config.reading ?? []).map((slug) => getPost(slug)).filter((p): p is NonNullable<typeof p> => Boolean(p));
   const jsonLd = {
     "@context": "https://schema.org",
@@ -53,11 +51,11 @@ export default async function QrTypePage({ config }: { config: TypePageConfig })
       </section>
 
       <div className="container-x pt-8">
-        <Generator initialType={config.type} signedIn={!!user} />
+        <Generator initialType={config.type} />
       </div>
 
       <div className="container-x">
-        <AdSlot slot="type-page" isPro={user?.plan === "pro"} />
+        <AdSlot slot="type-page" />
 
         <section className="py-16 sm:py-20" aria-labelledby="how">
           <p className="eyebrow">Step by step</p>

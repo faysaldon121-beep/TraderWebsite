@@ -103,6 +103,7 @@ See `.env.example`. Required for a full local setup:
 | `npm run dev` | Dev server on `0.0.0.0:3000` |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run typecheck` | `tsc --noEmit` |
+| `GET /api/health` | Reports runtime + whether the database, filesystem and auth secret work **on that host** — the first thing to call when a deployment 500s |
 | `npm run check:links` | Crawls the running site, fails on any orphan page or broken internal link (see `docs/seo/internal-linking.md`) |
 | `npm test` | 89 tests: payload formatting, validation, gradient/contrast rules, jsQR decode, redirects, bulk ZIP, plan limits, CSV parsing, email rendering/MIME, subscriber lifecycle |
 | `npm run db:seed` | Seed demo data |
@@ -267,6 +268,14 @@ would drop scans (and let disabled links keep working), so the trade-off is a fa
 instead. If you need sub-10 ms global redirects, cache the lookup (KV/Redis), not the response.
 
 ---
+
+### Cloudflare Workers
+
+Edge runtimes cannot load `better-sqlite3`, so the app was split: the marketing surface (`/`, the four
+type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`, `/signin`) is now **statically
+rendered and imports no database**, while accounts, `/r/{code}`, analytics and newsletter still need
+one. Full diagnosis, a `wrangler.jsonc`, and the D1 port plan:
+[`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md).
 
 ## 9. Phase status
 

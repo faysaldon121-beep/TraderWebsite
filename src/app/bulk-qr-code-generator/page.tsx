@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReadingStrip from "@/components/blog/reading-strip";
-import { getSessionUser } from "@/lib/auth";
-import { bulkLimit, CSV_HINT, CSV_TEMPLATE } from "@/lib/bulk";
+import { CSV_HINT, CSV_TEMPLATE } from "@/lib/bulk";
 import BulkTool from "./bulk-tool";
 
 export const metadata: Metadata = {
@@ -17,9 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function BulkGeneratorPage() {
-  const user = await getSessionUser();
-  const plan = user?.plan === "pro" ? "pro" : "free";
+export default function BulkGeneratorPage() {
   return (
     <div className="container-x max-w-4xl py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Bulk QR code generator</h1>
@@ -30,7 +27,7 @@ export default async function BulkGeneratorPage() {
       </p>
 
       <div className="mt-6">
-        <BulkTool plan={plan} limit={bulkLimit(plan)} signedIn={!!user} />
+        <BulkTool />
       </div>
 
       <section className="mt-10 space-y-3 text-sm text-zinc-600 dark:text-zinc-400">

@@ -2,11 +2,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Download, FileUp, Loader2, AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
-import { parseBulkCsv, type BulkRow } from "@/lib/bulk";
+import { bulkLimit, parseBulkCsv, type BulkRow } from "@/lib/bulk";
+import { useSession } from "@/components/use-session";
 import { buildBulkZip } from "@/lib/bulk-zip";
 import { useToast } from "@/components/ui/toast";
 
-export default function BulkTool({ plan, limit, signedIn }: { plan: "free" | "pro"; limit: number; signedIn: boolean }) {
+export default function BulkTool({ plan: planProp, limit: limitProp, signedIn }: { plan?: "free" | "pro"; limit?: number; signedIn?: boolean } = {}) {
+  // The page is static, so the plan arrives from /api/me after first paint.
+  const session = useSession();
+  const plan = planProp ?? session.plan;
+  const limit = limitProp ?? bulkLimit(plan);
   const { toast } = useToast();
   const [rows, setRows] = useState<BulkRow[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
