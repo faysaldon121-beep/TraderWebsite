@@ -1,13 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Mail } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
+import { useSession } from "@/components/use-session";
 
-export default function SignInForm({ next, googleEnabled }: { next: string; googleEnabled: boolean }) {
+export default function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
   const { toast } = useToast();
+  const session = useSession();
+  const next = useSearchParams().get("next") || "/dashboard";
+
+  // Replaces the server-side "already signed in" redirect, so this page stays static.
+  useEffect(() => {
+    if (session.signedIn) router.replace(next);
+  }, [session.signedIn, next, router]);
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

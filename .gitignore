@@ -16,3 +16,6 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 !data/.gitkeep
+
+# file outbox for newsletter sends
+data/outbox/

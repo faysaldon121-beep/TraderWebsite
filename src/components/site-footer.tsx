@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NewsletterSignup from "./newsletter-signup";
 
 const COLS = [
   {
@@ -42,6 +43,20 @@ const COLS = [
 export default function SiteFooter() {
   return (
     <footer className="no-print mt-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="border-b border-zinc-200 dark:border-zinc-800">
+        <div className="container-x flex flex-col gap-4 py-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">The EasyQR letter</p>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Occasional notes on QR codes that survive printing. One email, then quiet.{" "}
+              <Link href="/newsletter" className="underline underline-offset-4 hover:text-brand-700 dark:hover:text-brand-400">
+                What arrives in it
+              </Link>
+            </p>
+          </div>
+          <NewsletterSignup source="footer" />
+        </div>
+      </div>
       <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
           <Link href="/" className="flex items-center gap-2.5">

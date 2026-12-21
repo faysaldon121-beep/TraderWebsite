@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { RefreshCw, X, Check, Loader2, Link2, Copy } from "lucide-react";
 import { QR_TYPES, formatQrData, validatePayload, type QrType } from "@/lib/qr-data";
 import QrTypeIcon from "@/components/qr-type-icon";
+import { useSession } from "@/components/use-session";
 import { DEFAULT_STYLE, type QrStyle } from "@/lib/qr-style";
 import TypeForm from "./type-forms";
 import StylePanel from "./style-panel";
@@ -33,7 +34,10 @@ const DEFAULTS: Record<QrType, Record<string, string>> = {
   payment: { address: "", coin: "bitcoin" },
 };
 
-export default function Generator({ initialType = "url" as QrType, signedIn = false }: { initialType?: QrType; signedIn?: boolean }) {
+export default function Generator({ initialType = "url" as QrType, signedIn }: { initialType?: QrType; signedIn?: boolean }) {
+  // Falls back to a client probe so the generator works on a statically rendered page.
+  const session = useSession();
+  const authed = signedIn ?? session.signedIn;
   const { toast } = useToast();
   const [type, setType] = useState<QrType>(initialType);
   const [fields, setFields] = useState<Record<string, string>>(DEFAULTS[initialType]);
@@ -128,10 +132,10 @@ export default function Generator({ initialType = "url" as QrType, signedIn = fa
               <DownloadBar
                 data={shareUrl}
                 style={style}
-                canSave={signedIn}
+                canSave={authed}
                 onSave={() => guard() && setDialog("save")}
                 onDynamic={() => {
-                  if (!signedIn) { toast("Sign in to create dynamic QR codes", "info"); return; }
+                  if (!authed) { toast("Sign in to create dynamic QR codes", "info"); return; }
                   if (type !== "url" || !raw.trim() || allErrors.url) { toast("Dynamic codes need a valid URL", "error"); return; }
                   setDialog("dynamic");
                 }}

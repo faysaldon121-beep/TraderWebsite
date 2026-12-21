@@ -6,7 +6,7 @@
  * Safe to re-run: it clears only rows belonging to the demo user.
  */
 import bcrypt from "bcryptjs";
-import { db, qrCodes, users, presets } from "../src/lib/db";
+import { db, qrCodes, users, subscribers, newsletters, presets } from "../src/lib/db";
 import { DEFAULT_STYLE } from "../src/lib/qr-style";
 
 const DEMO_EMAIL = "demo@easyqr.app";
@@ -81,9 +81,22 @@ function main() {
   seedMany();
   console.log(`✓ 1 dynamic code (/r/spring7) with 240 scan events`);
 
-  presets.create(user.id, "Brand — violet", JSON.stringify({ ...DEFAULT_STYLE, fg: "#7c3aed", eyeColor: "#06b6d4" }));
+  presets.create(user.id, "Brand", JSON.stringify({ ...DEFAULT_STYLE, fg: "#b3400a", eyeColor: "#b3400a" }));
   console.log("✓ 3 static codes, 1 brand preset");
+  // Newsletter demo data: three confirmed signups and one recorded send.
+  const demoSubscribers = ["ada@example.com", "grace@example.com", "alan@example.com"];
+  for (const [i, email] of demoSubscribers.entries()) {
+    subscribers.subscribe({ email, source: i === 0 ? "footer" : "page" });
+  }
+  const sent = newsletters.create({
+    subject: "What we learned printing 400 codes",
+    body: "## The short version\n\nContrast below 4.5:1 failed on two phones out of three.\n\n- Cyan is a trap\n- 2 cm is the floor",
+  });
+  newsletters.markSent(sent.id, { recipientCount: demoSubscribers.length, outboxPath: "data/outbox/seed-summary.json" });
+  console.log(`✓ ${demoSubscribers.length} demo subscribers, 1 recorded send`);
+
   console.log("\nDone. Sign in with demo@easyqr.app / demo-password-123");
+  console.log("Newsletter admin: /dashboard/newsletter (set NEWSLETTER_ADMIN_EMAILS, or run in dev where it is open)");
   db.close();
 }
 

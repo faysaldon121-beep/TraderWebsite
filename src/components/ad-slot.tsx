@@ -1,10 +1,17 @@
+"use client";
+import { useSession } from "@/components/use-session";
+
 /**
  * AdSense-ready slot. Renders nothing unless NEXT_PUBLIC_ADSENSE_CLIENT is set,
- * and never for Pro users. Placeholder keeps layout shift at zero.
+ * and never for Pro users. The plan is read client-side so this can be placed on
+ * statically rendered pages without touching the database.
  */
-export default function AdSlot({ slot, label = "Advertisement", isPro = false }: { slot: string; label?: string; isPro?: boolean }) {
+export default function AdSlot({ slot, label = "Advertisement", isPro }: { slot: string; label?: string; isPro?: boolean }) {
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  if (isPro || !client) return null;
+  const session = useSession();
+  const hideForPro = isPro ?? session.plan === "pro";
+
+  if (hideForPro || !client) return null;
   return (
     <div className="no-print my-8">
       <p className="mb-1 text-center text-[10px] uppercase tracking-widest text-zinc-400">{label}</p>

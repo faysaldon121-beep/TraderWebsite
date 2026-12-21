@@ -21,6 +21,7 @@ optionally to save codes, create **dynamic QR codes** with editable destinations
 | **Dynamic QR** | `/r/{code}` short links, editable destination, enable/disable, expiry date, password gate, 302 redirects |
 | **Analytics** | Total & unique (hashed-IP) scans, 30-day chart, country, city, device, OS, browser breakdowns |
 | **Bulk** | CSV upload → ZIP of SVGs + manifest, built **entirely in the browser** (no upload, no queue). 20 free / 1000 Pro |
+| **Newsletter** | Signup in the footer and on `/newsletter`, subscriber list, Markdown composer at `/dashboard/newsletter`, one-click unsubscribe, CSV export. Sends are written as real `.eml` files to a file outbox — no provider, nothing claims to be delivered |
 | **Scanner** | `/scan` camera + image upload decoding with jsQR, phishing heuristics (shorteners, raw IPs, punycode, http, `javascript:`) |
 | **Monetization** | Stripe Checkout + billing portal + signed webhook, server-enforced plan limits |
 | **SEO/Growth** | 4 server-rendered type landing pages with FAQ + HowTo JSON-LD, sitemap, robots, OG image, MDX blog, AdSense-ready slots (never shown to Pro), GDPR cookie banner, privacy/terms/contact |
@@ -90,6 +91,8 @@ See `.env.example`. Required for a full local setup:
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google sign-in (button hides when unset) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRO_PRICE_ID` | Optional Pro billing |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional AdSense publisher id (slots render only when set; never for Pro) |
+| `OUTBOX_DIR` | Where newsletter sends are written as `.eml` files (default `./data/outbox`) |
+| `NEWSLETTER_ADMIN_EMAILS` | Comma-separated addresses allowed to read the list and send. Empty = open in development, closed in production |
 
 ---
 
@@ -100,8 +103,9 @@ See `.env.example`. Required for a full local setup:
 | `npm run dev` | Dev server on `0.0.0.0:3000` |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run typecheck` | `tsc --noEmit` |
+| `GET /api/health` | Reports runtime + whether the database, filesystem and auth secret work **on that host** — the first thing to call when a deployment 500s |
 | `npm run check:links` | Crawls the running site, fails on any orphan page or broken internal link (see `docs/seo/internal-linking.md`) |
-| `npm test` | 71 tests: payload formatting, validation, gradient/contrast rules, jsQR decode, redirects, bulk ZIP, plan limits, CSV parsing |
+| `npm test` | 89 tests: payload formatting, validation, gradient/contrast rules, jsQR decode, redirects, bulk ZIP, plan limits, CSV parsing, email rendering/MIME, subscriber lifecycle |
 | `npm run db:seed` | Seed demo data |
 
 ---
@@ -109,7 +113,7 @@ See `.env.example`. Required for a full local setup:
 ## 5. Tests
 
 ```
-# tests 71 · pass 71
+# tests 89 · pass 89
 ```
 
 - **`tests/qr-data.test.ts`** — exact payload strings for all 12 types (Wi-Fi escaping, vCard
@@ -122,6 +126,10 @@ See `.env.example`. Required for a full local setup:
 - **`tests/redirect.test.ts`** — real SQLite + real route handler: 302 destination, scan recorded,
   raw IP never stored (only a 32-char HMAC), DNT strips profiling, disabled → 410, expired → 410,
   unknown → 404, password gate → unlock cookie → redirect.
+- **`tests/newsletter.test.ts`** — Markdown → email HTML with escaping (a body cannot inject
+  `<script>`), `javascript:` never reaching an `href`, multipart `.eml` round-trip (both parts decode
+  back to the originals), RFC 2047 subject encoding, CRLF header-injection resistance, RFC 4180 CSV
+  quoting, and the subscriber lifecycle against real SQLite: dedupe, unsubscribe, resubscribe.
 - **`tests/bulk.test.ts`** — the real `buildBulkZip` used by the UI: one SVG per row, manifest,
   color application, progress callbacks, a full 20-code batch, ZIP-root traversal guard, plus CSV
   parsing and plan-limit maths.
@@ -140,6 +148,8 @@ src/
     {url,wifi,vcard,whatsapp}-… 4 SEO landing pages (FAQPage + HowTo schema)
     scan/                       camera / image scanner (jsQR)
     bulk-qr-code-generator/     list → ZIP tool (renders every code in the tab)
+    newsletter/                 public signup page + unsubscribe confirm
+    dashboard/newsletter/       subscriber list, composer, send history, outbox
     pricing/                    plans, comparison table, Stripe checkout
     dashboard/                  saved codes, folders, per-code settings
     dashboard/qr/[id]/          analytics: chart + country/city/device/OS/browser
@@ -169,6 +179,8 @@ src/
     auth.ts                     NextAuth config + getSessionUser()
     plan.ts / bulk.ts           limits and CSV parsing (pure, tested)
     bulk-zip.ts                 browser-side ZIP builder (qrcode + JSZip, also runs in Node)
+    newsletter.ts               email rendering, MIME builder, CSV, admin allowlist (pure, tested)
+    outbox.ts                   writes .eml/.json sends to disk
     security.ts                 rate limiting, CSRF, IP helper, zod schemas
     shortcode.ts                unbiased short-code generator
 prisma/schema.prisma            reference Postgres schema
@@ -176,6 +188,25 @@ scripts/seed.ts                 demo data
 scripts/check-links.mjs         internal-link crawl: fails on orphans + broken links
 tests/                          node:test suites
 ```
+
+### Newsletter delivery
+
+There is **no mail provider**. `POST /api/newsletter` renders the letter once per recipient and writes
+a complete RFC 822 `.eml` (multipart/alternative, base64 parts) into `OUTBOX_DIR`, plus a JSON summary
+of who it went to. Open any file in a mail client to see exactly what a subscriber would get. Nothing
+is marked as delivered, because nothing was — which is the honest state of a feature shipped without
+credentials.
+
+- **Consent:** single opt-in by choice, so the address is subscribed on signup; every message carries a
+  per-recipient unsubscribe token, and unsubscribing is a POST from a visible button, never a side
+  effect of opening the link.
+- **Privacy:** the signup endpoint returns one identical message for new, returning and
+  already-subscribed addresses, so it cannot be used to test whether someone is on the list.
+- **Access:** the list is readable and sendable only by `NEWSLETTER_ADMIN_EMAILS`. If that variable is
+  unset the panel is open in development and closed in production — a missing allowlist must not
+  expose subscribers.
+- **Ceiling:** 500 recipients per send. Beyond that a real provider is the correct answer, and the
+  route says so rather than writing 5,000 files.
 
 ### Request security
 
@@ -237,6 +268,14 @@ would drop scans (and let disabled links keep working), so the trade-off is a fa
 instead. If you need sub-10 ms global redirects, cache the lookup (KV/Redis), not the response.
 
 ---
+
+### Cloudflare Workers
+
+Edge runtimes cannot load `better-sqlite3`, so the app was split: the marketing surface (`/`, the four
+type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`, `/signin`) is now **statically
+rendered and imports no database**, while accounts, `/r/{code}`, analytics and newsletter still need
+one. Full diagnosis, a `wrangler.jsonc`, and the D1 port plan:
+[`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md).
 
 ## 9. Phase status
 
