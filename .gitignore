@@ -19,3 +19,8 @@ data/*.db-shm
 
 # file outbox for newsletter sends
 data/outbox/
+
+# Cloudflare / OpenNext build output
+.open-next/
+.wrangler/
+.dev.vars*

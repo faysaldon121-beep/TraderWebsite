@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { qrCodes, scans } from "@/lib/db";
+import { databaseStatus, qrCodes, scans } from "@/lib/db";
 
 // Node runtime: better-sqlite3 + bcrypt are native modules. On Vercel with a
 // Postgres driver adapter this handler can move to the Edge runtime unchanged.
@@ -58,6 +58,16 @@ function unlockPage(code: string, error = "") {
 
 export async function GET(req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
+  // No database on this host? Say so plainly instead of throwing a 500 at someone
+  // who just scanned a printed code.
+  if (!databaseStatus().ok) {
+    return page(
+      503,
+      "This link is unavailable",
+      "The site running this short link has no database at the moment, so the destination cannot be looked up. The printed code itself is fine — try again later."
+    );
+  }
+
   const row = qrCodes.byShortCode(code);
 
   if (!row || !row.is_dynamic) return page(404, "Link not found", "This short link doesn’t exist. Check the QR code or contact whoever printed it.");
@@ -97,6 +107,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
 
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
+  // No database on this host? Say so plainly instead of throwing a 500 at someone
+  // who just scanned a printed code.
+  if (!databaseStatus().ok) {
+    return page(
+      503,
+      "This link is unavailable",
+      "The site running this short link has no database at the moment, so the destination cannot be looked up. The printed code itself is fine — try again later."
+    );
+  }
+
   const row = qrCodes.byShortCode(code);
   if (!row || !row.is_dynamic || !row.password_hash) return page(404, "Link not found", "This short link doesn’t exist.");
 
