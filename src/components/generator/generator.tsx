@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { RefreshCw, X, Check, Loader2, Link2, Copy } from "lucide-react";
 import { QR_TYPES, formatQrData, validatePayload, type QrType } from "@/lib/qr-data";
 import QrTypeIcon from "@/components/qr-type-icon";
-import { useSession } from "@/components/use-session";
+import { fetchSession } from "@/components/use-session";
 import { DEFAULT_STYLE, type QrStyle } from "@/lib/qr-style";
 import TypeForm from "./type-forms";
 import StylePanel from "./style-panel";
@@ -35,9 +35,15 @@ const DEFAULTS: Record<QrType, Record<string, string>> = {
 };
 
 export default function Generator({ initialType = "url" as QrType, signedIn }: { initialType?: QrType; signedIn?: boolean }) {
-  // Falls back to a client probe so the generator works on a statically rendered page.
-  const session = useSession();
-  const authed = signedIn ?? session.signedIn;
+  /**
+   * Sign-in state starts unknown and stays unknown until an action needs it.
+   *
+   * The generator is the landing page: it renders as plain static HTML and makes
+   * no request of its own. Only "Save to dashboard" and "Make it dynamic" ask
+   * who you are, and then only once — everything else, including every export,
+   * is drawn in the browser.
+   */
+  const [authed, setAuthed] = useState<boolean | null>(signedIn ?? null);
   const { toast } = useToast();
   const [type, setType] = useState<QrType>(initialType);
   const [fields, setFields] = useState<Record<string, string>>(DEFAULTS[initialType]);
@@ -45,6 +51,18 @@ export default function Generator({ initialType = "url" as QrType, signedIn }: {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [dynamicUrl, setDynamicUrl] = useState<string | null>(null);
   const [dialog, setDialog] = useState<null | "save" | "dynamic">(null);
+
+  /** Resolves the session on demand (one request, once) and caches the answer. */
+  const requireAccount = async (): Promise<boolean> => {
+    if (authed !== null) return authed;
+    const session = await fetchSession();
+    setAuthed(session.signedIn);
+    return session.signedIn;
+  };
+
+  const promptSignIn = (what: string) => {
+    toast(`Sign in to ${what} — the code you are editing stays on this page until you do`, "info");
+  };
 
   const allErrors = useMemo(() => validatePayload({ type, fields }), [type, fields]);
   const shownErrors = useMemo(
@@ -132,12 +150,14 @@ export default function Generator({ initialType = "url" as QrType, signedIn }: {
               <DownloadBar
                 data={shareUrl}
                 style={style}
-                canSave={authed}
-                onSave={() => guard() && setDialog("save")}
+                canSave={authed ?? true}
+                onSave={() => {
+                  if (!guard()) return;
+                  void requireAccount().then((ok) => (ok ? setDialog("save") : promptSignIn("save codes")));
+                }}
                 onDynamic={() => {
-                  if (!authed) { toast("Sign in to create dynamic QR codes", "info"); return; }
                   if (type !== "url" || !raw.trim() || allErrors.url) { toast("Dynamic codes need a valid URL", "error"); return; }
-                  setDialog("dynamic");
+                  void requireAccount().then((ok) => (ok ? setDialog("dynamic") : promptSignIn("create a dynamic QR code")));
                 }}
                 dynamicUrl={dynamicUrl}
                 blocked={isPlaceholder || !raw.trim()}

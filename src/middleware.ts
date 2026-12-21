@@ -22,7 +22,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const DB_DISABLED = process.env.EASYQR_DB === "off";
 
 /** Pages whose only purpose is reading or writing server-side state. */
-const DB_PAGES = ["/dashboard", "/signin", "/newsletter/unsubscribe"];
+const DB_PAGES = ["/dashboard", "/signin"];
 
 /** Route handlers that need SQLite. /api/health and /api/me are deliberately absent. */
 const DB_API = [
@@ -37,6 +37,14 @@ const DB_API = [
   "/api/report",
 ];
 
+/**
+ * The newsletter signup and unsubscribe endpoints are exempt: they can run on
+ * D1 instead of SQLite, and they answer "not configured on this host"
+ * themselves rather than being blocked here. That keeps the email form — the one
+ * dynamic thing on the landing page — working wherever it can.
+ */
+const NEWSLETTER_PUBLIC = ["/api/newsletter/subscribe", "/api/newsletter/unsubscribe"];
+
 const matches = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
@@ -46,6 +54,7 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (matches(pathname, "/api")) {
+    if (NEWSLETTER_PUBLIC.includes(pathname)) return NextResponse.next();
     if (DB_API.some((prefix) => matches(pathname, prefix))) {
       return NextResponse.json(
         {
@@ -74,5 +83,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/signin", "/newsletter/unsubscribe", "/api/:path*"],
+  matcher: ["/dashboard/:path*", "/signin", "/api/:path*"],
 };

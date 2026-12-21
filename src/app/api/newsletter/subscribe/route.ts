@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { subscribers } from "@/lib/db";
+import { subscriberStore } from "@/lib/subscribers-store";
 import { rateLimit, clientIp, csrfCheck } from "@/lib/security";
 import { buildEml, renderEmail } from "@/lib/newsletter";
 import { outboxDir, safeSlug, stamp, writeEml } from "@/lib/outbox";
@@ -15,10 +15,12 @@ const schema = z.object({
 });
 
 /**
- * Public signup (single opt-in).
+ * Public signup (single opt-in) — the one thing on the landing page that needs a
+ * server.
  *
- * Storing the address is the only durable effect; the welcome message goes to
- * the file outbox, and a failure to write it never fails the signup.
+ * Storing the address is the only durable effect. Where a filesystem exists the
+ * welcome message is also written to the file outbox; on an edge host it is not,
+ * and the response says so rather than promising an email that was never written.
  */
 export async function POST(req: Request) {
   if (!csrfCheck(req)) return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
@@ -28,10 +30,22 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "That email address does not look right" }, { status: 400 });
 
-  const { email, name, source } = parsed.data;
-  const result = subscribers.subscribe({ email, name: name ?? null, source: source ?? "page" });
+  const store = await subscriberStore();
+  if (store.kind === "unavailable") {
+    return NextResponse.json(
+      {
+        error: "Email signup is not configured on this deployment",
+        detail:
+          "This host has no database and no D1 binding, so there is nowhere to keep an address. Everything that runs in the browser still works.",
+      },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
+  }
 
-  if (result.status !== "already") {
+  const { email, name, source } = parsed.data;
+  const result = await store.subscribe({ email, name: name ?? null, source: source ?? "page" });
+
+  if (result.status !== "already" && store.kind === "sqlite") {
     const base = siteUrl();
     const unsubscribeUrl = `${base}/newsletter/unsubscribe?token=${result.subscriber.token}`;
     const { html, text } = renderEmail({
@@ -60,11 +74,14 @@ Nothing else. No drip sequence, no sponsored slots, no "just checking in".`,
     }
   }
 
-  // The response is deliberately identical for new, returning and already-subscribed
-  // addresses: a different message per case turns this endpoint into an email
-  // enumeration oracle. `status` stays server-side.
+  // Same answer for new, returning and already-subscribed addresses: a different
+  // message per case turns this endpoint into an email enumeration oracle.
+  // Whether a welcome note exists depends on the host, and the wording follows.
   return NextResponse.json({
     ok: true,
-    message: "You are on the list. A welcome note is on its way.",
+    message:
+      store.kind === "sqlite"
+        ? "You are on the list. A welcome note is on its way."
+        : "You are on the list.",
   });
 }

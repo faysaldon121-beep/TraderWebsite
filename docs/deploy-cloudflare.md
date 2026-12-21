@@ -1,8 +1,40 @@
 # Deploying EasyQR to Cloudflare Workers
 
-The 500 at `https://easyqr.faysaldon121.workers.dev/` is fixed, and the Workers build now completes.
+The 500 at `https://easyqr.faysaldon121.workers.dev/` is fixed, the Workers build now completes, and
+the deployment runs the public site as static output with one dynamic feature: the email signup.
 Written 21 December 2026. Everything below was verified by building the Worker and running it locally
 under `workerd` — not by reading code and hoping.
+
+---
+
+## 0. "Could not find compiled Open Next config, did you run the build command?"
+
+That error is Cloudflare's builder calling `opennextjs-cloudflare deploy` after a build step that only
+produced `.next`. `deploy` does not build; it reads `.open-next/.build/open-next.config.edge.mjs`,
+which only `opennextjs-cloudflare build` writes. A plain `next build` never creates it, so the deploy
+had nothing to read.
+
+The fix is in `package.json`, where the npm scripts now match what CI actually runs:
+
+| Script | Command | Why |
+| --- | --- | --- |
+| `build` | `opennextjs-cloudflare build` | what Cloudflare Workers Builds runs by default — it must produce the Worker |
+| `build:next` | `next build` | a plain Next build, for a Node host that wants one |
+| `cf:build` / `cf:preview` / `cf:deploy` | explicit aliases | for running the adapter by hand |
+
+and in `open-next.config.ts`, which sets `buildCommand: "npm run build:next"`. Without that line
+OpenNext's default build command is `npm run build` — which is now OpenNext itself — and the build
+calls itself forever (I found this the honest way: a build that never finished). Pointing it at
+`build:next` breaks the loop and keeps a single build.
+
+Verified with the exact command that failed in CI:
+
+```
+npx opennextjs-cloudflare deploy --dry-run
+  [custom build] OpenNext build complete.
+  Total Upload: 11413.47 KiB / gzip: 2655.64 KiB
+  --dry-run: exiting now.
+```
 
 ---
 
@@ -66,7 +98,42 @@ deliberately instead of letting them 500:
 With a real database configured, the middleware returns `NextResponse.next()` and is out of the way.
 Root and dashboard `error.tsx` boundaries catch the case where a database *exists* but fails mid-request.
 
-### c. It builds
+### c. The landing page is static; the email form is the only dynamic thing
+
+`/` and the four type pages are prerendered. They used to ask `/api/me` on mount from the generator
+and the ad slot, which meant a "static" page made a request that needed a server to answer. Now:
+
+- the generator resolves the session **only when an action needs it** — Save or Make it dynamic —
+  through `fetchSession()` (`src/components/use-session.ts`);
+- the ad slot probes the plan only when `NEXT_PUBLIC_ADSENSE_CLIENT` is set, because otherwise it
+  renders nothing anyway;
+- the newsletter form is the one thing that posts, and only when the visitor submits it.
+
+### d. The email form has its own storage, so it works on Workers too
+
+Everything that runs in the browser is static; the signup needs somewhere to put an address. Rather
+than port the whole relational layer, the subscriber list has one narrow store
+(`src/lib/subscribers-store.ts`) with two implementations:
+
+| Host | Storage | Behaviour |
+| --- | --- | --- |
+| Node | SQLite (`src/lib/db.ts`) | unchanged, plus the welcome `.eml` in the outbox |
+| Worker + D1 binding | D1 | the address is stored; the reply says "You are on the list." — no promise of an email that was never written |
+| Neither | — | `503 {"error":"Email signup is not configured on this deployment"}` |
+
+Enable it with two commands (the config block is in `wrangler.jsonc`, commented out):
+
+```bash
+npx wrangler d1 create easyqr                     # paste the id into wrangler.jsonc
+npx wrangler d1 execute easyqr --remote --file=migrations/0001_subscribers.sql
+```
+
+Verified locally against Miniflare's D1: signup `200` and a stored row, then unsubscribe by token
+`200` with `status='unsubscribed'` and a timestamp, then re-subscribing the same address in different
+case re-confirmed the one row instead of duplicating it. With the binding removed, the same form
+answers `503` with the message above and the rest of the site is untouched.
+
+### e. It builds
 
 | File | Purpose |
 | --- | --- |

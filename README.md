@@ -275,11 +275,16 @@ The repo now ships the OpenNext adapter config (`open-next.config.ts`, `wrangler
 `npm run cf:build`), so a Worker can actually be built and deployed:
 
 ```bash
-npm run cf:build      # opennextjs-cloudflare build
-npm run cf:deploy     # opennextjs-cloudflare deploy  (= wrangler deploy)
+npm run build         # opennextjs-cloudflare build — what Cloudflare Workers Builds runs
+npm run build:next    # plain next build, for a Node host
 npm run cf:preview    # local workerd preview
-npx wrangler deploy   # works on its own: wrangler.jsonc declares build.command
+npm run cf:deploy     # opennextjs-cloudflare deploy
 ```
+
+`open-next.config.ts` sets `buildCommand: "npm run build:next"`, because OpenNext's default is
+`npm run build` — which is the adaptor itself, and would recurse. The landing page is static and makes
+no request of its own; the newsletter form is the one dynamic feature, and it can store addresses in
+D1 (`migrations/0001_subscribers.sql`) or in SQLite on a Node host.
 
 Edge runtimes cannot load `better-sqlite3`, so the app is split by design: the whole public surface
 (`/`, the four type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`) is **statically
