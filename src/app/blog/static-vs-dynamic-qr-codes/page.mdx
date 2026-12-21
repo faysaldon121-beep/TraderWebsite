@@ -1,0 +1,63 @@
+import RelatedPosts from "@/components/blog/related-posts";
+
+export const metadata = {
+  title: "Static vs dynamic QR codes: which one do you need?",
+  description:
+    "One can never change, the other can be edited after printing and tells you how many people scanned. Here is when each is the right call.",
+  alternates: { canonical: "/blog/static-vs-dynamic-qr-codes" },
+};
+
+# Static vs dynamic QR codes: which one do you need?
+
+The two kinds of QR code look identical on paper and behave completely differently in practice. The difference is *what is inside the squares*.
+
+## Static QR codes
+
+The content is encoded directly into the pattern. A URL QR code literally contains `https://example.com/menu` in its modules.
+
+**Strengths**
+
+- Works forever, with no server, no account and no subscription.
+- Works offline — nothing needs to resolve.
+- Private: the destination never passes through a third party.
+
+**Limits**
+
+- The destination can never change. Reprint required.
+- No scan data. You cannot know whether anyone scanned it.
+
+## Dynamic QR codes
+
+The pattern contains a short link such as `easyqr.app/r/k7m2p9x`, which redirects to your real destination.
+
+**Strengths**
+
+- Change the destination whenever you like — the printed code keeps working.
+- Scan analytics: totals, unique visitors, country, device, day.
+- You can pause a code, set an expiry date or password-protect it.
+
+**Limits**
+
+- Depends on the redirect service staying online.
+- Adds one extra hop (typically 50–150 ms).
+- Is a privacy consideration: the scan reaches a server, so you must be transparent about it.
+
+## The decision in one line
+
+> If the destination will never change and you don’t need numbers, use a static code. If you might need to fix a typo, swap a campaign URL or prove ROI, use a dynamic one.
+
+## Common mistakes
+
+1. **Making everything dynamic.** Menus, Wi-Fi and vCards rarely change; static codes are simpler and free of dependencies.
+2. **Making a “print forever” campaign static.** Trade-show banners, product packaging and signage are exactly where a dynamic code earns its keep — a wrong destination costs more than the redirect.
+3. **Forgetting the privacy note.** If you track scans, say so in your privacy policy and honour Do Not Track. EasyQR hashes IPs and skips profiling entirely for visitors who send `DNT: 1`.
+
+## Hybrid approach
+
+Many teams use static codes for permanent, low-risk content (Wi-Fi, vCard, contact) and dynamic codes for anything campaign-shaped. That keeps the dependency surface small while preserving the ability to fix mistakes where it matters most.
+
+Both options are available in the EasyQR generator — static codes are free and unlimited, and the free plan includes three dynamic codes to try tracking.
+
+If you have already printed something and want to know whether it is at risk, read [do QR codes expire](/blog/do-qr-codes-expire).
+
+<RelatedPosts slug="static-vs-dynamic-qr-codes" />

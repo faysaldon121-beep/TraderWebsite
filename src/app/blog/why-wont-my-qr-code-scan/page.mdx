@@ -1,0 +1,156 @@
+import PostSchema from "@/components/blog/post-schema";
+import RelatedPosts from "@/components/blog/related-posts";
+
+export const metadata = {
+  title: "Why won't my QR code scan? Six causes, in order",
+  description:
+    "Diagnose a QR code that won't scan in 60 seconds. Real contrast ratios, module counts and print sizes we measured — plus the fix for each cause.",
+  alternates: { canonical: "/blog/why-wont-my-qr-code-scan" },
+  openGraph: {
+    title: "Why won't my QR code scan? Six causes, in order",
+    description: "Real contrast ratios, module counts and print sizes — and the fix for each failure.",
+  },
+};
+
+<PostSchema
+  title="Why won't my QR code scan? Six causes, in order"
+  description="Diagnose a QR code that won't scan in 60 seconds. Real contrast ratios, module counts and print sizes."
+  slug="why-wont-my-qr-code-scan"
+  date="2026-12-19"
+  minutes={8}
+/>
+
+# Why won't my QR code scan? Six causes, in order
+
+> A scanner fails for one of six reasons, and **five of them are decided before the printer starts**.
+>
+> Check them in this order — each one takes seconds — and you will usually find the cause before you reprint anything.
+
+## 60-second diagnostic
+
+1. Does the code have **dark modules on a light background**, at 4.5:1 contrast or better?
+2. Is it **big enough** for the distance it will be scanned from?
+3. Is there an **empty margin** around it?
+4. Is the print **damaged, glossy or behind glass**?
+5. Is the **logo too large** for the chosen error correction?
+6. Is the phone at fault — and did the code ever scan on a second device?
+
+If the answer to all six is "fine", the payload itself is probably malformed (more on that at the end).
+
+## 1. Contrast is a luminance problem, not a colour problem
+
+The scanner is looking for the difference between "dark" and "light". A rich purple on white is fine; a mid-grey on pastel is not, no matter how good the brand deck looks.
+
+We measured the contrast ratio of common brand colours against white using the same WCAG formula the EasyQR editor uses:
+
+| Foreground | Background | Ratio | Verdict |
+| --- | --- | --- | --- |
+| `#000000` black | white | **21.0:1** | Ideal |
+| `#111827` near-black | white | **17.7:1** | Ideal |
+| `#7c3aed` violet | white | **5.7:1** | Good |
+| `#15803d` forest green | white | **5.0:1** | Good |
+| `#0891b2` teal | white | **3.7:1** | Risky in low light |
+| `#16a34a` bright green | white | **3.3:1** | Fails in practice |
+| `#06b6d4` cyan | white | **2.4:1** | Will fail on many phones |
+| `#f59e0b` amber | white | **2.2:1** | Will fail |
+
+Three things this table teaches:
+
+- **Bright, saturated colours fail.** Cyan, lime and amber are the worst offenders — they are also the colours marketing teams like most.
+- **A gradient is only as good as its weakest stop.** A violet→cyan gradient averages to something that looks fine on a monitor and scans like a cyan code.
+- **Inverted codes (light on dark) are a gamble.** Many modern phones handle them; older scanners and industrial readers do not.
+
+> Aim for **4.5:1**, and keep the foreground darker than the background. The editor warns you live and names the failing colour.
+
+## 2. Size is about distance, not resolution
+
+A 4000 px export of a 1 cm code is still a 1 cm code. What matters is the printed size against the distance the phone will be held:
+
+| Printed size | Comfortable scan distance | Typical use |
+| --- | --- | --- |
+| 2 cm | ~20–30 cm | Business card, packaging back |
+| 3 cm | ~30–45 cm | Menu, table tent |
+| 5 cm | ~50–75 cm | Counter card, poster detail |
+| 10 cm | ~1–1.5 m | Window decal, A3 poster |
+| 20 cm+ | ~2–3 m | Signage, vehicle livery |
+
+*Rule of thumb: scan distance ≈ 10× code width in good light, less in dim rooms.* The practical floor is **2 cm**; below that, cameras start hunting.
+
+## 3. Dense payloads shrink every module
+
+This is the part almost nobody explains. Every character adds modules, and the modules get smaller at the same print size. We encoded the same kinds of payloads our generator produces and counted the result:
+
+| Payload | Characters | QR version | Modules |
+| --- | --- | --- | --- |
+| Short URL | 15 | 2 | 25 × 25 |
+| Wi-Fi (WPA) | 39 | 3 | 29 × 29 |
+| URL with UTMs | 77 | 5 | 37 × 37 |
+| WhatsApp chat + message | 91 | 6 | 41 × 41 |
+| Minimal vCard | 95 | 6 | 41 × 41 |
+| Full vCard | 178 | 9 | 53 × 53 |
+| 200-character URL | 200 | 10 | 57 × 57 |
+
+A 57 × 57 code printed at 2 cm gives each module **0.35 mm** — thinner than a human hair is thick? No: about the width of a fine pen line. A 25 × 25 code at the same size gives **0.8 mm** per module, more than twice as robust.
+
+**The fix:** shorten the payload. Drop unused tracking parameters, use a short path instead of a 200-character campaign URL, and encode only the vCard fields someone needs. Same design, half the density.
+
+Each type has its own guide with a working generator: [Wi-Fi](/wifi-qr-code-generator), [vCard](/vcard-qr-code-generator), [WhatsApp](/whatsapp-qr-code-generator) and [URL](/url-qr-code-generator).
+
+## 4. Error correction: the dial you should turn up when adding a logo
+
+Error correction lets a decoder rebuild missing modules. Higher levels mean a denser code but more damage tolerance:
+
+| Level | Recoverable | Use it when |
+| --- | --- | --- |
+| **L** | ~7% | Pristine print, minimum density |
+| **M** | ~15% | Default for most codes |
+| **Q** | ~25% | Screens, slight wear |
+| **H** | ~30% | **Logos, frames, outdoor, laminates** |
+
+For the same URL, moving from M to H grows the code from version 3 (29 × 29) to version 5 (37 × 37) — noticeably denser, but it will survive a logo covering a fifth of the centre.
+
+**Rule: logo ≤ 20% of the width, error correction H.** If the logo has fine detail, add a solid pad behind it so the decoder can re-anchor.
+
+## 5. The quiet zone is structural, not decorative
+
+The empty margin around the code is how scanners find the three corner squares. Crop it to zero for a tight Instagram grid post and you have removed the runway.
+
+Keep **at least 4 modules** of empty space — at 600 px output that's roughly 16 px, and more is better on textured backgrounds.
+
+## 6. Print, glass and screens
+
+- **Gloss laminate** creates a mirror; matte wins every time.
+- **Behind glass** (menu cases, fridges, car windows) needs higher contrast and a bigger code — you are scanning through reflections.
+- **Screen brightness** matters: a phone at 30% brightness struggles with a 3.3:1 code that works at 100%.
+- **Ink on textured stock** (kraft, canvas, wood) bleeds; test one print before the run.
+
+## When it's the payload, not the print
+
+If a code scans on one phone but opens the wrong thing — or nothing — the payload is malformed. The classics:
+
+- A Wi-Fi password containing `;`, `,`, `:` or `"` that was not backslash-escaped.
+- A phone number without a country code in a WhatsApp link.
+- A vCard with raw newlines inside a field.
+- An `http://` URL that redirects to a dead page (the scan worked; the destination didn't).
+
+This is why our test suite decodes every payload type we generate — Wi-Fi, vCard, WhatsApp, iCal, geo, crypto — with jsQR before shipping. If a format breaks, the build fails.
+
+## The checklist you can print
+
+- [ ] Dark modules on light background, **≥ 4.5:1**
+- [ ] No cyan, lime or amber as the module colour
+- [ ] Gradient stops both pass the contrast check
+- [ ] At least 2 cm wide, scaled to scan distance
+- [ ] Payload shortened — no dead UTM parameters
+- [ ] Logo ≤ 20% of width, error correction **H**
+- [ ] 4+ modules of quiet zone
+- [ ] Matte finish, no glass between code and phone
+- [ ] Scanned on two phones at 40% brightness
+
+---
+
+**Check yours before you print:** [open the generator](/), or [scan an existing code to see what it actually contains](/scan).
+
+*Contrast ratios and module counts in this article were computed directly with the same libraries EasyQR ships (`qrcode`, and the WCAG relative-luminance formula in `src/lib/qr-style.ts`) on 19 December 2026. Scan-distance figures are industry rules of thumb, not measurements.*
+
+<RelatedPosts slug="why-wont-my-qr-code-scan" />

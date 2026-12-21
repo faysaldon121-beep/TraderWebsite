@@ -1,0 +1,85 @@
+import Link from "next/link";
+
+const COLS = [
+  {
+    title: "Generators",
+    links: [
+      { href: "/url-qr-code-generator", label: "URL QR code" },
+      { href: "/wifi-qr-code-generator", label: "Wi-Fi QR code" },
+      { href: "/vcard-qr-code-generator", label: "vCard QR code" },
+      { href: "/whatsapp-qr-code-generator", label: "WhatsApp QR code" },
+    ],
+  },
+  {
+    title: "Tools",
+    links: [
+      { href: "/", label: "QR generator" },
+      { href: "/scan", label: "QR scanner" },
+      { href: "/bulk-qr-code-generator", label: "Generate in bulk" },
+      { href: "/pricing", label: "Pricing" },
+    ],
+  },
+  {
+    title: "Guides",
+    links: [
+      { href: "/blog/do-qr-codes-expire", label: "Do QR codes expire?" },
+      { href: "/blog/what-a-qr-code-subscription-really-costs", label: "What it really costs" },
+      { href: "/blog/why-wont-my-qr-code-scan", label: "Why won't it scan?" },
+      { href: "/blog/static-vs-dynamic-qr-codes", label: "Static vs dynamic" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/blog", label: "Blog" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy policy" },
+      { href: "/terms", label: "Terms of service" },
+    ],
+  },
+];
+
+export default function SiteFooter() {
+  return (
+    <footer className="no-print mt-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div>
+          <Link href="/" className="flex items-center gap-2.5">
+            <span aria-hidden className="grid h-6 w-6 grid-cols-3 grid-rows-3 gap-[2px]">
+              {[1, 1, 1, 1, 0, 0, 1, 0, 1].map((on, i) => (
+                <span key={i} className={on ? "bg-brand-600" : "bg-zinc-300 dark:bg-zinc-700"} />
+              ))}
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">EasyQR</span>
+          </Link>
+          <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            QR codes generated in your browser. Static codes never expire, and nothing is watermarked.
+          </p>
+        </div>
+        {COLS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h2 className="eyebrow">{c.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {c.links.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className="inline-flex min-h-8 items-center text-sm text-zinc-600 underline-offset-4 transition-colors hover:text-brand-700 hover:underline dark:text-zinc-400 dark:hover:text-brand-400"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="border-t border-zinc-200 dark:border-zinc-800">
+        <div className="container-x flex flex-col items-start justify-between gap-2 py-5 text-xs text-zinc-500 sm:flex-row sm:items-center dark:text-zinc-500">
+          <p>© {new Date().getFullYear()} EasyQR</p>
+          <p>Made for people who print things.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
