@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { databaseStatus, qrCodes, scans } from "@/lib/db";
 import { authSecret } from "@/lib/secret";
+import { siteOrigin } from "@/lib/site";
 
 // Node runtime: better-sqlite3 + bcrypt are native modules. On Vercel with a
 // Postgres driver adapter this handler can move to the Edge runtime unchanged.
@@ -141,7 +142,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   if (!(await bcrypt.compare(password, row.password_hash))) return unlockPage(code, "Wrong password, try again.");
 
   // Redirect back to the short link on the public origin (never the internal bind address).
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(req.url).origin;
+  const origin = siteOrigin(req.url);
   const res = NextResponse.redirect(new URL(`/r/${code}`, origin), 302);
   res.cookies.set(cookieName(code), gateToken(code, row.password_hash, authSecret), {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: `/r/${code}`, maxAge: 60 * 60 * 12,

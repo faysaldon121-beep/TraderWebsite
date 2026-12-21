@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { authSecret, authSecretConfigured } from "@/lib/secret";
+import { siteUrlHasScheme } from "@/lib/site-url";
+import { siteUrl } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +15,20 @@ export const dynamic = "force-dynamic";
  * runtime where the app cannot boot.
  */
 type Check = { ok: boolean; detail?: string };
+
+/** Canonical-URL capability, with the repair called out when one happened. */
+function siteUrlCheck(): Check {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL;
+  const resolved = siteUrl();
+  const local = resolved.startsWith("http://localhost") || resolved.startsWith("http://127.");
+  if (!raw?.trim()) return { ok: false, detail: "unset (canonical links and the sitemap fall back to localhost:3000)" };
+  if (local) return { ok: false, detail: `"${raw}" is not a usable absolute URL; using localhost:3000` };
+  return {
+    ok: true,
+    detail: siteUrlHasScheme(raw) ? resolved : `${resolved} (scheme was missing, https:// assumed)`,
+  };
+}
+
 
 /** A diagnostic that can hang is worse than no diagnostic. */
 async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -87,7 +103,10 @@ export async function GET() {
             : "development fallback (fine for local work, never for production)"
           : "missing (accounts and password-protected links stay off)",
       },
-      siteUrl: { ok: Boolean(process.env.NEXT_PUBLIC_SITE_URL), detail: process.env.NEXT_PUBLIC_SITE_URL ?? "unset (defaults to localhost:3000)" },
+      // Reported after normalisation: a value typed without a scheme used to
+      // fail the build at `metadataBase: new URL(...)`. It now becomes https://,
+      // and this says so rather than claiming everything is fine.
+      siteUrl: siteUrlCheck(),
     },
     // What each failure costs the visitor, so the response is actionable.
     impact: {
@@ -98,6 +117,9 @@ export async function GET() {
       authSecret: authSecret
         ? "sessions can be signed and verified, so accounts work wherever a database exists"
         : "no session can be signed or verified, so accounts stay off; the generator, export, bulk, scanner and blog are unaffected",
+      siteUrl: siteUrlCheck().ok
+        ? "canonical tags, the sitemap, short links and unsubscribe links point at the real domain"
+        : "canonical tags, the sitemap and links in outgoing email fall back to localhost, so search engines and recipients see the wrong host",
     },
     hint: database.ok
       ? undefined

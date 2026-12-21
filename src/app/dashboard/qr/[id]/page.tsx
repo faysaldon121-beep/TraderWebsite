@@ -6,6 +6,7 @@ import { qrCodes, scans } from "@/lib/db";
 import ScanChart from "@/components/dashboard/scan-chart";
 import QrSettings from "@/components/dashboard/qr-settings";
 import { ArrowLeft, Globe2, MapPin, MonitorSmartphone, AppWindow, Compass, Fingerprint } from "lucide-react";
+import { siteUrl as canonicalOrigin } from "@/lib/site";
 
 export const metadata: Metadata = { title: "QR analytics", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export default async function QrAnalyticsPage({ params }: { params: Promise<{ id
   if (!row || row.user_id !== user.id) notFound();
 
   const stats = scans.stats(id, 30);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = canonicalOrigin();
   const shortUrl = row.short_code ? `${siteUrl}/r/${row.short_code}` : "";
   const style = JSON.parse(row.style || "{}");
 

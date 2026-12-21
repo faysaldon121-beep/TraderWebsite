@@ -284,6 +284,12 @@ valid throughout, which is what makes the port safe to attempt.
   exists). Development and tests keep a fixed fallback so a fresh clone runs unconfigured.
 - **`NEXT_PUBLIC_SITE_URL` unset** → canonical URLs, sitemap entries, short links and unsubscribe links
   all fall back to `http://localhost:3000`. Set it to the real origin, including on preview deployments.
+  It must be a full URL: a bare host (`easyqr.faysaldon121.workers.dev`) used to fail the build with
+  `TypeError: Invalid URL ... input: 'easyqr.faysaldon121.workers.dev'`, because `metadataBase` calls
+  `new URL()` while pages are collected. `src/lib/site-url.ts` now assumes `https://` when the scheme is
+  missing, trims a trailing slash or path, and falls back to localhost rather than throwing, so a sloppy
+  value degrades the SEO tags instead of breaking the deploy. `/api/health` reports both what was
+  configured and what it became.
 - **`/bulk`** redirects (308) to `/bulk-qr-code-generator`; that only works where the Next server runs
   (option A or B), not on a static export.
 - **`data/outbox/`** grows with every newsletter send; it is gitignored, and it is the thing to check

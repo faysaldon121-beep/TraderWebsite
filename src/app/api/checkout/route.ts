@@ -10,12 +10,13 @@
  * With a PK entity, use a merchant-of-record (Paddle, Lemon Squeezy) or grant
  * Pro manually via the `plan` column — see README §7.
  */
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { users } from "@/lib/db";
 import { csrfCheck, rateLimit, clientIp } from "@/lib/security";
+import { siteOrigin } from "@/lib/site";
 
 const schema = z.object({ interval: z.enum(["month", "year"]).default("month") });
 
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Invalid interval" }, { status: 400 });
 
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(req.url).origin;
+  const base = siteOrigin(req.url);
   const row = users.byId(user.id)!;
 
   const session = await stripe.checkout.sessions.create({
@@ -61,13 +62,13 @@ export async function POST(req: Request) {
 }
 
 /** Customer portal for managing / cancelling the subscription. */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const stripe = stripeClient();
   const row = users.byId(user.id)!;
   if (!stripe || !row.stripe_customer_id) return NextResponse.json({ error: "No billing account yet" }, { status: 400 });
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
+  const base = siteOrigin(req.url);
   const session = await stripe.billingPortal.sessions.create({ customer: row.stripe_customer_id, return_url: `${base}/dashboard` });
   return NextResponse.json({ url: session.url });
 }
