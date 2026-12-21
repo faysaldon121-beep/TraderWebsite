@@ -51,7 +51,7 @@ export default function PrivacyPage() {
       <h2>Cookies</h2>
       <ul>
         <li><strong>Essential:</strong> a session cookie when you sign in, and a short-lived unlock cookie for password-protected links.</li>
-        <li><strong>Optional:</strong> nothing is set until you accept analytics in the cookie banner. Analytics are aggregate and cookieless.</li>
+        <li><strong>Optional:</strong> none are set today. The cookie banner records whether you would accept aggregate, cookieless analytics, so that preference is respected if they are switched on.</li>
       </ul>
 
       <h2>The mailing list</h2>
