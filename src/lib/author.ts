@@ -7,10 +7,14 @@
  * credibility, so anything unknown stays out rather than getting filled in with
  * something plausible.
  *
- * There is deliberately no `email`: `hello@easyqr.app` is not a monitored inbox
- * on this deployment, and publishing an address nobody reads is worse than
- * publishing none. Support goes to the repository's issue tracker.
+ * `email` is the single published contact address, supplied by the owner and
+ * the only inbox they actually read. Nothing else may be published: the
+ * @easyqr.app addresses that used to appear here were never monitored. The
+ * issue tracker stays alongside it for public, searchable bug reports.
  */
+
+/** Declared once: the display text and every mailto: derive from it. */
+const CONTACT_EMAIL = "Xios.technologies.inc@gmail.com";
 
 export const AUTHOR = {
   /** Pen name used on the About page and on every post byline. */
@@ -20,6 +24,10 @@ export const AUTHOR = {
   /** Monogram shown instead of a photo. */
   initials: "F",
   aboutPath: "/about",
+  /** The only published inbox. Replace here, nowhere else. */
+  email: CONTACT_EMAIL,
+  /** mailto: with a subject prefilled, so a report arrives labelled. */
+  mailto: (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`,
   repo: "https://github.com/faysaldon121-beep/TraderWebsite",
   issues: "https://github.com/faysaldon121-beep/TraderWebsite/issues",
 } as const;

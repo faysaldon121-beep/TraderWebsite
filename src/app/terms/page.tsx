@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AUTHOR } from "@/lib/author";
 
 export const metadata: Metadata = {
   title: "Terms of service",
@@ -72,7 +73,11 @@ export default function TermsPage() {
       <p>We may update these terms; material changes are announced on this page with a new date. Continued use means acceptance.</p>
 
       <h2>9. Contact</h2>
-      <p>Questions go to the public issue tracker linked from the <Link href="/contact">contact page</Link>, because this deployment has no monitored email inbox. Privacy details are in our <Link href="/privacy">privacy policy</Link>.</p>
+      <p>
+        Questions go to <a href={AUTHOR.mailto("EasyQR: terms question")}>{AUTHOR.email}</a>, or to the public issue
+        tracker for anything that would help others — both are linked from the <Link href="/contact">contact page</Link>.
+        Privacy details are in our <Link href="/privacy">privacy policy</Link>.
+      </p>
     </div>
   );
 }

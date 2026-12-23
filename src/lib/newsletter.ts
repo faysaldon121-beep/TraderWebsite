@@ -130,6 +130,8 @@ function base64Lines(input: string): string {
 export interface EmlParts {
   to: string;
   from: string;
+  /** Where a reply should land. `From` stays on the project domain for SPF/DMARC; this is the real inbox. */
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;
@@ -145,6 +147,7 @@ export function buildEml(parts: EmlParts): string {
   const date = (parts.date ?? new Date()).toUTCString();
   return [
     `From: ${parts.from}`,
+    ...(parts.replyTo ? [`Reply-To: ${parts.replyTo}`] : []),
     `To: ${parts.to}`,
     `Subject: ${encodeHeader(parts.subject)}`,
     `Date: ${date}`,

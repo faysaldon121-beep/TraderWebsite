@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, MessagesSquare, ShieldAlert } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, MessagesSquare, ShieldAlert } from "lucide-react";
 import { AUTHOR } from "@/lib/author";
 
 /**
  * Contact.
  *
- * This page used to publish two @easyqr.app addresses and claim "a real person
- * reads every message, usually within one business day". Neither inbox is
- * monitored, so the addresses were removed rather than softened: the support
- * route is the public issue tracker, which actually works and can be followed
- * up.
+ * Two routes, and only these two: one monitored inbox (AUTHOR.email) and the
+ * public issue tracker. The @easyqr.app addresses that used to live here were
+ * never monitored, so they are gone for good. No response time is promised —
+ * the owner never gave one.
  */
 export const metadata: Metadata = {
   title: "Contact EasyQR",
   description:
-    "How to report a bug, request a feature or flag something unsafe on EasyQR. There is no support inbox on this deployment — the public issue tracker is the working channel.",
+    "Email EasyQR about a QR code, a data request or something unsafe, or file a bug in the public issue tracker. One address, reaching the person who builds the site.",
   alternates: { canonical: "/contact" },
 };
 
@@ -24,12 +23,19 @@ export default function ContactPage() {
     <div className="container-x max-w-2xl py-12">
       <h1 className="text-3xl font-semibold tracking-tight">Contact</h1>
       <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-        There is no support inbox on this deployment, so nothing here asks you to email an address that nobody reads.
-        Bugs, corrections and feature requests go to the public issue tracker, where they stay visible and can be
-        followed up properly. It is run by {AUTHOR.name}, who builds the site.
+        Email reaches {AUTHOR.name} directly — the same person who builds and maintains the site. Bug reports also
+        belong in the public issue tracker, where they stay searchable and can be fixed in the open.
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        <a href={AUTHOR.mailto("EasyQR: question")} className="card group p-5 transition hover:border-brand-300">
+          <Mail className="h-5 w-5 text-brand-600" />
+          <h2 className="mt-2 text-sm font-bold">Questions & support</h2>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            A code that will not scan, printing trouble, or a question about how something works.
+          </p>
+          <p className="mt-2 break-all text-xs font-semibold text-brand-600">{AUTHOR.email}</p>
+        </a>
         <a
           href={AUTHOR.issues}
           rel="noopener"
@@ -39,21 +45,21 @@ export default function ContactPage() {
           <MessagesSquare className="h-5 w-5 text-brand-600" />
           <h2 className="mt-2 text-sm font-bold">Bugs, corrections, features</h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            A code that will not scan, a wrong price on a comparison page, or something missing from the generator.
+            Something broken or missing, or a wrong price on a comparison page. Public and searchable.
           </p>
           <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
             Open an issue <ExternalLink className="h-3 w-3" aria-hidden />
           </p>
         </a>
-        <div className="card p-5">
-          <ShieldAlert className="h-5 w-5 text-amber-600" />
+        <a href={AUTHOR.mailto("EasyQR: abuse report")} className="card group p-5 transition hover:border-red-300 sm:col-span-2">
+          <ShieldAlert className="h-5 w-5 text-red-600" />
           <h2 className="mt-2 text-sm font-bold">Something unsafe</h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Dynamic short links are disabled on this deployment — there is no database behind them — so no EasyQR
-            address can currently redirect anywhere. If something else looks wrong, open an issue describing it without
-            posting personal details.
+            Impersonation, a phishing page using our name, or a code published with our branding. Email it rather than
+            posting it publicly.
           </p>
-        </div>
+          <p className="mt-2 break-all text-xs font-semibold text-red-600">{AUTHOR.email}</p>
+        </a>
       </div>
 
       <div className="card mt-3 p-5">

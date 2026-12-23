@@ -102,6 +102,13 @@ describe("MIME packaging", () => {
     const text = "Hello world";
     const eml = buildEml({ to: "a@b.co", from: "EasyQR <hello@easyqr.test>", subject: "A subject", html, text });
 
+    // A reply to a newsletter has to reach a human: From stays on the project
+    // domain (SPF/DMARC), Reply-To carries the monitored inbox.
+    const withReply = buildEml({ to: "a@b.co", from: "EasyQR <hello@easyqr.test>", replyTo: "owner@example.test", subject: "A subject", html, text });
+    assert.match(withReply, /\r\nReply-To: owner@example\.test\r\n/);
+    assert.equal(withReply.split("\r\n").find((l: string) => l.startsWith("Reply-To:")), "Reply-To: owner@example.test");
+    assert.equal(eml.includes("Reply-To:"), false, "no Reply-To unless one is passed");
+
     assert.match(eml, /^From: EasyQR <hello@easyqr\.test>\r\nTo: a@b\.co\r\nSubject: A subject\r\n/);
     assert.match(eml, /Content-Type: multipart\/alternative; boundary="([^"]+)"/);
     assert.match(eml, /MIME-Version: 1\.0/);

@@ -5,6 +5,7 @@ import { newsletters, subscribers } from "@/lib/db";
 import { buildEml, isNewsletterAdmin, renderEmail } from "@/lib/newsletter";
 import { outboxDir, safeSlug, stamp, writeEml, writeJson } from "@/lib/outbox";
 import { siteUrl } from "@/lib/site";
+import { AUTHOR } from "@/lib/author";
 import { rateLimit, clientIp, csrfCheck } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -63,6 +64,9 @@ export async function POST(req: Request) {
       const eml = buildEml({
         to: to.email,
         from: `EasyQR <hello@${new URL(base).hostname}>`,
+        // From stays on the project domain for deliverability; replies go to the
+        // one inbox that is actually read.
+        replyTo: AUTHOR.email,
         subject: parsed.data.subject,
         html,
         text,
