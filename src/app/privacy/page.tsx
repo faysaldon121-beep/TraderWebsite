@@ -78,10 +78,9 @@ export default function PrivacyPage() {
 
       <h2>Your rights</h2>
       <p>
-        You can export your codes, delete individual codes, or delete your whole account at any time by emailing{" "}
-        <a href="mailto:privacy@easyqr.app">privacy@easyqr.app</a>. Account deletion removes your codes, folders, presets and scan
-        events within 7 days, and billing records are retained only as long as tax law requires. If you are in the EU/UK you also
-        have the right to lodge a complaint with your supervisory authority.
+        You can export your codes, delete individual codes, or delete your whole account at any time from the dashboard, with
+        no request needed. Deleting an account removes your codes, folders, presets and scan events. If you are in the EU/UK you
+        also have the right to lodge a complaint with your supervisory authority.
       </p>
 
       <h2>Sub-processors</h2>
@@ -97,7 +96,8 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions or a data request: <a href="mailto:privacy@easyqr.app">privacy@easyqr.app</a>. See also our{" "}
+        This deployment has no monitored email inbox, so a data request goes through the public issue tracker: open an
+        issue asking for a private channel, and do not post personal details in the issue itself. See also our{" "}
         <Link href="/terms">terms of service</Link>.
       </p>
     </div>

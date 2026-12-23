@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/blog/why-wont-my-qr-code-scan", priority: 0.6, freq: "monthly" },
     { path: "/blog/how-to-design-a-qr-code-that-scans", priority: 0.5, freq: "monthly" },
     { path: "/blog/static-vs-dynamic-qr-codes", priority: 0.5, freq: "monthly" },
+    { path: "/about", priority: 0.5, freq: "yearly" },
     { path: "/compare", priority: 0.7, freq: "monthly" },
     { path: "/compare/bitly", priority: 0.7, freq: "monthly" },
     { path: "/compare/qr-code-generator", priority: 0.7, freq: "monthly" },

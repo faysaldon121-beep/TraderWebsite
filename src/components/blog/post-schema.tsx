@@ -1,4 +1,5 @@
 import { siteUrl } from "@/lib/site";
+import { AUTHOR } from "@/lib/author";
 
 const SITE = siteUrl();
 
@@ -13,7 +14,9 @@ export default function PostSchema({ title, description, slug, date, minutes }: 
     dateModified: date,
     timeRequired: `PT${minutes}M`,
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE}/blog/${slug}` },
-    author: { "@type": "Organization", name: "EasyQR", url: SITE },
+    // A named person, linked to /about. "Organization: EasyQR" told a search
+    // engine nothing it could verify.
+    author: { "@type": "Person", name: AUTHOR.name, jobTitle: AUTHOR.role, url: `${SITE}${AUTHOR.aboutPath}` },
     publisher: { "@type": "Organization", name: "EasyQR", url: SITE },
     inLanguage: "en",
   };

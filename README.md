@@ -159,6 +159,7 @@ src/
     r/[code]/route.ts           dynamic redirect (302), scan logging, password gate
     blog/                       MDX blog (+ /blog index) — GFM tables enabled via remark-gfm;
                                 each post links 2 posts + 2 tools via <RelatedPosts>
+    about/                      who runs the site, why it is free, what it does not do
     compare/                    five dated vendor comparisons + index (buyer-stage SEO)
     privacy/ terms/ contact/    legal + support
     api/
@@ -328,6 +329,21 @@ sessions or visitor paths. So there is no download-conversion number yet — the
 Two setup notes when creating the Web Analytics site in the Cloudflare dashboard: choose **"Enable"**, not
 "Enable, excluding visitor data in the EU", or EEA/UK/Swiss visitors are dropped even though they consent here;
 and use **JS snippet installation**, because the beacon is loaded by the app, not injected by the proxy.
+
+## 10b. Who runs the site, and how to contact it
+
+`src/lib/author.ts` is the single source for the pen name (`faysaldon`), the published role, the monogram and
+the support route. It feeds the About page, every post byline and the `Person` structured data.
+
+Two deliberate consequences:
+
+- **No email address is published anywhere.** `hello@`, `abuse@` and `privacy@easyqr.app` were printed on the
+  contact, terms and privacy pages while no inbox was monitored. All three are gone; support, corrections and
+  data requests go to the public issue tracker, and `tests/about-author.test.ts` fails if a `mailto:` link
+  reappears. If a monitored mailbox is set up later, add it to `AUTHOR` and update that test.
+- **Newsletter mail still leaves from `hello@<site host>`** (see `/api/newsletter`). That is a sending identity,
+  not a contact route, but it needs a real domain mailbox or SPF/DMARC record before the newsletter is switched
+  on, or delivery will fail.
 
 ## 11. Positioning: free only, paid tier dormant
 

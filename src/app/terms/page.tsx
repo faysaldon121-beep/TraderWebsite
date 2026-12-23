@@ -72,7 +72,7 @@ export default function TermsPage() {
       <p>We may update these terms; material changes are announced on this page with a new date. Continued use means acceptance.</p>
 
       <h2>9. Contact</h2>
-      <p>Questions: <a href="mailto:hello@easyqr.app">hello@easyqr.app</a>. Privacy details are in our <Link href="/privacy">privacy policy</Link>.</p>
+      <p>Questions go to the public issue tracker linked from the <Link href="/contact">contact page</Link>, because this deployment has no monitored email inbox. Privacy details are in our <Link href="/privacy">privacy policy</Link>.</p>
     </div>
   );
 }
