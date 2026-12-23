@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "EasyQR — Free QR Code Generator", description: "Custom QR codes in seconds. No signup, no watermark." },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
+  // Google Search Console ownership verification (public token, safe to commit).
+  // If a different property is verified later, replace this value.
+  verification: { google: "Vb268c-j8ePhMlMuOuToqH_mTeLySb0DK_m_AAklexQ" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
