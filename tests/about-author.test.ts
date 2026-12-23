@@ -23,11 +23,12 @@ describe("Author identity comes from one place", () => {
     assert.equal(AUTHOR.initials, "F", "monogram, not a fabricated photo");
   });
 
-  test("no email is published, because none is monitored", () => {
-    assert.equal("email" in AUTHOR, false);
+  test("exactly one contact address is published, and it is the owner's", () => {
+    assert.equal(AUTHOR.email, "Xios.technologies.inc@gmail.com");
+    assert.ok(AUTHOR.mailto("Test subject").startsWith(`mailto:${AUTHOR.email}?subject=Test%20subject`));
   });
 
-  test("the support route is the public issue tracker", () => {
+  test("the support route is still the public issue tracker", () => {
     assert.match(AUTHOR.issues, /^https:\/\/github\.com\/.+\/issues$/);
   });
 
@@ -47,17 +48,24 @@ describe("No page publishes an unmonitored address", () => {
   ];
 
   for (const file of files) {
-    test(`${file} has no mailto: and no @easyqr.app address`, () => {
+    test(`${file} publishes no @easyqr.app address`, () => {
       const source = read(file);
-      assert.equal(source.includes("mailto:"), false, "no mailto links while no inbox exists");
-      assert.equal(/[\w.+-]+@easyqr\.app/.test(source), false, "no published address");
+      assert.equal(/[\w.+-]+@easyqr\.app/.test(source), false, "the project-domain mailboxes were never monitored");
     });
   }
 
-  test("the contact page still says how to reach a human", () => {
+  test("the pages that promise a contact route use AUTHOR.email, not a hardcoded address", () => {
+    for (const file of ["src/app/contact/page.tsx", "src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) {
+      const source = read(file);
+      assert.ok(source.includes("AUTHOR.mailto("), `${file} should link the monitored inbox`);
+      assert.equal(/[\w.+-]+@gmail\.com/.test(source), false, `${file} must not hardcode the address`);
+    }
+  });
+
+  test("the contact page names the address the owner reads", () => {
     const contact = read("src/app/contact/page.tsx");
-    assert.ok(contact.includes("AUTHOR.issues"));
-    assert.ok(contact.includes("no support inbox"), "the limitation is stated, not hidden");
+    assert.ok(contact.includes("AUTHOR.email"));
+    assert.ok(contact.includes("AUTHOR.issues"), "the issue tracker stays available");
   });
 });
 

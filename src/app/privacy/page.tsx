@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AUTHOR } from "@/lib/author";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -96,9 +97,9 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        This deployment has no monitored email inbox, so a data request goes through the public issue tracker: open an
-        issue asking for a private channel, and do not post personal details in the issue itself. See also our{" "}
-        <Link href="/terms">terms of service</Link>.
+        Data requests go to <a href={AUTHOR.mailto("EasyQR: data request")}>{AUTHOR.email}</a> — the one monitored
+        inbox. Never post personal details in a public issue. See also our{" "}
+        <Link href="/terms">terms of service</Link> and the <Link href="/contact">contact page</Link>.
       </p>
     </div>
   );

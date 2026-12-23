@@ -5,6 +5,7 @@ import { rateLimit, clientIp, csrfCheck } from "@/lib/security";
 import { buildEml, renderEmail } from "@/lib/newsletter";
 import { outboxDir, safeSlug, stamp, writeEml } from "@/lib/outbox";
 import { siteUrl } from "@/lib/site";
+import { AUTHOR } from "@/lib/author";
 
 export const runtime = "nodejs";
 
@@ -62,6 +63,7 @@ Nothing else. No drip sequence, no sponsored slots, no "just checking in".`,
     const eml = buildEml({
       to: result.subscriber.email,
       from: `EasyQR <hello@${new URL(base).hostname}>`,
+      replyTo: AUTHOR.email,
       subject: "You are on the EasyQR list",
       html,
       text,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, ExternalLink, Minus } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Mail, Minus } from "lucide-react";
 import { AUTHOR } from "@/lib/author";
 import { siteUrl } from "@/lib/site";
 import { COMPETITORS } from "@/lib/competitors";
@@ -144,15 +144,20 @@ export default function AboutPage() {
           <p className="eyebrow">Contact</p>
           <h2 id="contact" className="mt-3">Where to send things</h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            There is no support inbox yet, so nothing here pretends to answer email. Bug reports, corrections to a
-            comparison page and feature requests go to the public issue tracker, where they are visible and can be
-            followed up properly.
+            Email goes straight to {AUTHOR.name}&apos;s inbox — the same address handles questions, data requests and
+            abuse reports. Bug reports and corrections belong in the public issue tracker, where they stay searchable
+            and get fixed in the open.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a href={AUTHOR.issues} rel="noopener" target="_blank" className="btn-primary px-4 py-2 text-sm">
-              Open an issue <ExternalLink className="h-4 w-4" aria-hidden />
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <a href={AUTHOR.mailto("EasyQR: question")} className="btn-primary px-4 py-2 text-sm">
+              <Mail className="h-4 w-4" aria-hidden /> Email {AUTHOR.email.replace(/@.*/, "")}
             </a>
-            <Link href="/contact" className="btn-secondary px-4 py-2 text-sm">Contact page <ArrowRight className="h-4 w-4" /></Link>
+            <a href={AUTHOR.issues} rel="noopener" target="_blank" className="btn-secondary px-4 py-2 text-sm">
+              Issue tracker <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+            <Link href="/contact" className="text-sm font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-400">
+              Contact page <ArrowRight className="inline h-3 w-3" />
+            </Link>
           </div>
         </section>
       </div>

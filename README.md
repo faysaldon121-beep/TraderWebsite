@@ -332,18 +332,17 @@ and use **JS snippet installation**, because the beacon is loaded by the app, no
 
 ## 10b. Who runs the site, and how to contact it
 
-`src/lib/author.ts` is the single source for the pen name (`faysaldon`), the published role, the monogram and
-the support route. It feeds the About page, every post byline and the `Person` structured data.
+`src/lib/author.ts` is the single source for the pen name (`faysaldon`), the published role, the monogram, the
+contact address and the support route. It feeds the About page, every post byline, the `Person` structured data
+and the `Reply-To` on newsletter mail.
 
-Two deliberate consequences:
-
-- **No email address is published anywhere.** `hello@`, `abuse@` and `privacy@easyqr.app` were printed on the
-  contact, terms and privacy pages while no inbox was monitored. All three are gone; support, corrections and
-  data requests go to the public issue tracker, and `tests/about-author.test.ts` fails if a `mailto:` link
-  reappears. If a monitored mailbox is set up later, add it to `AUTHOR` and update that test.
-- **Newsletter mail still leaves from `hello@<site host>`** (see `/api/newsletter`). That is a sending identity,
-  not a contact route, but it needs a real domain mailbox or SPF/DMARC record before the newsletter is switched
-  on, or delivery will fail.
+- **One published address:** `AUTHOR.email` (`Xios.technologies.inc@gmail.com`). It appears on the contact,
+  privacy, terms and about pages, always through `AUTHOR.mailto("<subject>")` so the address is never hardcoded
+  twice. The `@easyqr.app` mailboxes (`hello@`, `abuse@`, `privacy@`) that used to be printed on those pages were
+  never monitored and must not come back — `tests/about-author.test.ts` fails if one reappears.
+- **The issue tracker stays** for public, searchable bug reports: <https://github.com/faysaldon121-beep/TraderWebsite/issues>.
+- **Newsletter:** `From` remains `EasyQR <hello@<site host>>` for SPF/DMARC, and `Reply-To` is `AUTHOR.email`.
+  Sending still needs the outbox to be delivered by hand until a real mail provider is wired up.
 
 ## 11. Positioning: free only, paid tier dormant
 
