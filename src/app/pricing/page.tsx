@@ -100,7 +100,7 @@ export default function PricingPage() {
           { q: "What happens to my dynamic codes if I downgrade?", a: "They keep redirecting. We never disable a code someone has already printed — you pause or delete it yourself from the dashboard. What you lose is the ability to add more codes beyond the free limit of 3." },
           { q: "Do free static codes ever expire?", a: "No. Static codes contain the data itself, so they work even if EasyQR disappeared tomorrow." },
           { q: "Can I get a refund?", a: "Email us within 14 days of your first payment and we’ll refund it, no questions asked." },
-          { q: "Do you offer team or education pricing?", a: "Yes — non-profits, schools and registered charities get Pro free. Write to hello@easyqr.app from your organisation address." },
+          { q: "Do you offer team or education pricing?", a: "Every plan is free for schools, charities and non-profits already. Nothing to apply for." },
         ].map((f) => (
           <details key={f.q} className="card p-4">
             <summary className="cursor-pointer list-none text-sm font-bold">{f.q}</summary>

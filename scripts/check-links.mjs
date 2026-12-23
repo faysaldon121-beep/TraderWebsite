@@ -21,6 +21,7 @@ const PAGES = [
   "/newsletter",
   "/blog",
   "/compare",
+  "/about",
   "/wifi-qr-code-generator",
   "/vcard-qr-code-generator",
   "/whatsapp-qr-code-generator",

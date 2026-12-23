@@ -33,6 +33,7 @@ const COLS = [
     title: "Company",
     links: [
       { href: "/blog", label: "Blog" },
+      { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy policy" },
       { href: "/terms", label: "Terms of service" },

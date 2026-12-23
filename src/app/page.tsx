@@ -35,20 +35,27 @@ const GUIDES = [
   { href: "/blog/why-wont-my-qr-code-scan", t: "Why won't it scan?", d: "Six causes, five of them fixable without a reprint." },
 ];
 
-const FAQS = [
+const FAQS: { q: string; a?: string; answerLink?: boolean }[] = [
   { q: "Are EasyQR codes really free?", a: "Yes. Every QR type, every download format (PNG, JPG, SVG, PDF) and unlimited scans are free for static codes. There is no watermark and no trial timer." },
   { q: "Do the QR codes expire?", a: "No. The destination is encoded inside the image itself, so the code keeps working for as long as the thing it points at exists — even if EasyQR disappeared tomorrow." },
   { q: "Can I add a logo to my QR code?", a: "Yes. Upload a PNG, JPG or SVG logo, set its size, and we automatically raise error correction to H so the code still scans reliably." },
   { q: "Can I use the codes commercially?", a: "Yes. Whatever you generate is yours to print, sell, laminate or hand to a client. No attribution, no licence fee, and we do not ask you to sign anything." },
   { q: "Do I need an account?", a: "No. Generate, style and download without signing up. An account only exists for keeping a library of codes and folders across visits." },
   { q: "Do these QR codes work with iPhone and Android cameras?", a: "Yes. Codes are generated to the ISO/IEC 18004 standard and our automated tests decode the output with jsQR to verify every type scans correctly." },
+  // Answers "who is behind this", with a real inbound link to /about — the only
+  // contextual link that page gets, since the footer is sitewide chrome.
+  { q: "Who runs EasyQR?", answerLink: true },
 ];
 
 export default function HomePage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    mainEntity: FAQS.filter((f) => f.a).map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
   };
 
   return (
@@ -208,7 +215,19 @@ export default function HomePage() {
                   {f.q}
                   <span aria-hidden className="text-lg font-normal text-zinc-400 transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{f.a}</p>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {f.answerLink ? (
+                    <>
+                      Built and maintained by one person, who also wrote every guide on this site. The{" "}
+                      <Link href="/about" className="font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-400">
+                        about page
+                      </Link>{" "}
+                      explains why it is free and what it deliberately does not do.
+                    </>
+                  ) : (
+                    f.a
+                  )}
+                </p>
               </details>
             ))}
           </div>
