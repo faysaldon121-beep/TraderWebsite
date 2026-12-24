@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Generator from "@/components/generator/generator";
 import { getPost } from "@/lib/posts";
+import { siteUrl } from "@/lib/site";
 import type { QrType } from "@/lib/qr-data";
 import AdSlot from "@/components/ad-slot";
 import FreeProof from "@/components/marketing/free-proof";
@@ -9,6 +10,8 @@ import { ArrowRight, Check } from "lucide-react";
 
 export interface TypePageConfig {
   type: QrType;
+  /** Canonical path of this page. Defaults to the type's generator slug. */
+  path?: string;
   h1: string;
   intro: string;
   steps: { title: string; body: string }[];
@@ -26,6 +29,16 @@ export default function QrTypePage({ config }: { config: TypePageConfig }) {
     "@type": "FAQPage",
     mainEntity: config.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
+  const SITE_URL = siteUrl();
+  const path = config.path ?? `/${config.type}-qr-code-generator`;
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: config.h1, item: `${SITE_URL}${path}` },
+    ],
+  };
   const howTo = {
     "@context": "https://schema.org",
     "@type": "HowTo",
@@ -37,6 +50,7 @@ export default function QrTypePage({ config }: { config: TypePageConfig }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <SoftwareAppJsonLd />
 
       <section className="border-b border-zinc-200 dark:border-zinc-800">

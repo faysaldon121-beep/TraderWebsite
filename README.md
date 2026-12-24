@@ -291,7 +291,7 @@ no request of its own; the newsletter form is the one dynamic feature, and it ca
 D1 (`migrations/0001_subscribers.sql`) or in SQLite on a Node host.
 
 Edge runtimes cannot load `better-sqlite3`, so the app is split by design: the whole public surface
-(`/`, the four type pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`) is **statically
+(`/`, the thirteen generator landing pages, `/pricing`, `/bulk`, `/scan`, `/blog`, `/newsletter`) is **statically
 rendered and imports no database**, and `src/lib/db.ts` no longer connects at import time — queries
 throw a typed `DatabaseUnavailableError` that callers can catch. With `EASYQR_DB=off` (already set in
 `wrangler.jsonc`) the middleware answers database-backed pages with `/database-required` and their

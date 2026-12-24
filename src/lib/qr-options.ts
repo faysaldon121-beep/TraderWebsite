@@ -47,7 +47,8 @@ function baseOptions(data: string, style: QrStyle, size: number) {
         : undefined,
     },
     cornersSquareOptions: { color: style.eyeColor, type: (CORNER_MAP[style.cornerStyle] || "square") as never },
-    cornersDotOptions: { color: style.eyeColor, type: (CORNER_DOT_MAP[style.cornerStyle] || "square") as never },
+    // Fall back to the frame colour for styles saved before eyeBallColor existed.
+    cornersDotOptions: { color: style.eyeBallColor || style.eyeColor, type: (CORNER_DOT_MAP[style.cornerStyle] || "square") as never },
   };
 }
 

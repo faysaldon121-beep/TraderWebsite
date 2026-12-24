@@ -6,9 +6,9 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SoftwareAppJsonLd from "@/components/jsonld/software-app";
 
 export const metadata: Metadata = {
-  title: "EasyQR — Free QR Code Generator with Custom Designs",
+  title: "EasyQR — Free QR Code Generator with Logo & Custom Designs",
   description:
-    "Create a custom QR code in seconds. URLs, Wi-Fi, vCard, WhatsApp, SMS, events and more. Live preview, logo, colours, PNG/SVG/PDF downloads — free, no watermark, no signup.",
+    "Create a custom QR code with your logo in seconds — URL, Wi-Fi, vCard, text, email, SMS, WhatsApp and more. Free PNG, SVG, JPG & PDF. No signup, no watermark.",
   alternates: { canonical: "/" },
 };
 
@@ -24,9 +24,17 @@ const SPECS = [
 
 const TYPES = [
   { href: "/url-qr-code-generator", title: "URL", body: "Links, menus, campaigns" },
+  { href: "/text-qr-code-generator", title: "Text", body: "Notes, serial numbers, anything plain" },
+  { href: "/email-qr-code-generator", title: "Email", body: "Pre-addressed drafts, ready to send" },
+  { href: "/phone-qr-code-generator", title: "Phone", body: "Scan to call the number" },
+  { href: "/sms-qr-code-generator", title: "SMS", body: "A text message, pre-written" },
+  { href: "/whatsapp-qr-code-generator", title: "WhatsApp", body: "Chat without saving a number" },
   { href: "/wifi-qr-code-generator", title: "Wi-Fi", body: "Guests connect instantly" },
   { href: "/vcard-qr-code-generator", title: "vCard", body: "Digital business card" },
-  { href: "/whatsapp-qr-code-generator", title: "WhatsApp", body: "Chat without saving a number" },
+  { href: "/location-qr-code-generator", title: "Location", body: "A pin for the map app" },
+  { href: "/social-qr-code-generator", title: "Social media", body: "One code per profile" },
+  { href: "/event-qr-code-generator", title: "Event", body: "Offer to add it to the calendar" },
+  { href: "/payment-qr-code-generator", title: "Payment", body: "Crypto addresses & payment links" },
 ];
 
 const GUIDES = [
@@ -38,6 +46,7 @@ const GUIDES = [
 const FAQS: { q: string; a?: string; answerLink?: boolean }[] = [
   { q: "Are EasyQR codes really free?", a: "Yes. Every QR type, every download format (PNG, JPG, SVG, PDF) and unlimited scans are free for static codes. There is no watermark and no trial timer." },
   { q: "Do the QR codes expire?", a: "No. The destination is encoded inside the image itself, so the code keeps working for as long as the thing it points at exists — even if EasyQR disappeared tomorrow." },
+  { q: "What is a QR code?", a: "QR stands for Quick Response. It is a two-dimensional barcode invented by Denso Wave in Japan in 1994, read instantly by phone cameras. The data — a link, contact card or Wi-Fi login — lives inside the pattern itself, which is why static codes never stop working." },
   { q: "Can I add a logo to my QR code?", a: "Yes. Upload a PNG, JPG or SVG logo, set its size, and we automatically raise error correction to H so the code still scans reliably." },
   { q: "Can I use the codes commercially?", a: "Yes. Whatever you generate is yours to print, sell, laminate or hand to a client. No attribution, no licence fee, and we do not ask you to sign anything." },
   { q: "Do I need an account?", a: "No. Generate, style and download without signing up. An account only exists for keeping a library of codes and folders across visits." },
@@ -138,9 +147,14 @@ export default function HomePage() {
               <p className="eyebrow">Start somewhere</p>
               <h2 id="types-heading" className="mt-3">Pick the code you came for.</h2>
             </div>
-            <Link href="/bulk-qr-code-generator" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
-              Need hundreds? Generate from a list <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-6">
+              <Link href="/bulk-qr-code-generator" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
+                Need hundreds? Generate from a list <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link href="/qr-code-generator-with-logo" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
+                Codes with a logo in the middle <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
           <ul className="mt-8 grid gap-px border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800 sm:grid-cols-2 lg:grid-cols-4">
             {TYPES.map((t) => (
