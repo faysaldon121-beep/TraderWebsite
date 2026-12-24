@@ -101,3 +101,16 @@ describe("QR renderer options — core shape", () => {
     assert.equal(JSON.parse(JSON.stringify(options)).data, "x");
   });
 });
+
+describe("QR renderer options — finder eye colours", () => {
+  test("eye frame and eye ball colours reach the renderer independently", () => {
+    const options = buildOptions("x", withStyle({ eyeColor: "#111111", eyeBallColor: "#222222" }), 300);
+    assert.equal(options.cornersSquareOptions.color, "#111111");
+    assert.equal(options.cornersDotOptions.color, "#222222");
+  });
+
+  test("styles saved before eyeBallColor existed fall back to the frame colour", () => {
+    const options = buildOptions("x", withStyle({ eyeColor: "#333333", eyeBallColor: "" }), 300);
+    assert.equal(options.cornersDotOptions.color, "#333333");
+  });
+});

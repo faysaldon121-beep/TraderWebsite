@@ -144,7 +144,10 @@ export default function StylePanel({ style, setStyle, onApplyPreset }: { style: 
           <Segmented label="Eye style" value={style.cornerStyle} onChange={(v) => setStyle({ cornerStyle: v })} options={[
             { v: "square", l: "Square" }, { v: "dot", l: "Dot" }, { v: "extra-rounded", l: "Rounded" },
           ]} />
-          <ColorInput label="Eye color" value={style.eyeColor} onChange={(v) => setStyle({ eyeColor: v })} />
+          <div className="grid grid-cols-2 gap-2">
+            <ColorInput label="Eye color" value={style.eyeColor} onChange={(v) => setStyle({ eyeColor: v })} />
+            <ColorInput label="Eye ball color" value={style.eyeBallColor} onChange={(v) => setStyle({ eyeBallColor: v })} />
+          </div>
         </Section>
 
         <Section title="Logo">

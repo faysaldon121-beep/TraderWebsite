@@ -29,13 +29,13 @@ P2,whatsapp qr code generator,type,tool,210,low,"DataForSEO via GH PR #424, Oct 
 P2,whatsapp qr code,type,tool,1600,1-19,"DataForSEO via GH PR #424, Oct 2026",/whatsapp-qr-code-generator,trap,Autocomplete dominated by WhatsApp Web login/transfer intent - add disambiguation block
 P2,bulk qr code generator,use-case,tool,n/a,medium,Google Autocomplete measured 19 Dec 2026,/bulk-qr-code-generator,existing,Renamed from /bulk (308) on 19 Dec 2026; H1 matches
 P2,bulk qr code generator from excel,use-case,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/bulk-qr-code-generator,partial,CSV + paste both supported; on-page copy explains the Excel export step
-P2,qr code with logo,feature,tool,n/a,medium,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,missing,Autocomplete-rich cluster
-P2,qr code with logo in middle,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,missing,
-P2,qr code with logo generator free,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,missing,
+P2,qr code with logo,feature,tool,n/a,medium,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,existing,Autocomplete-rich cluster
+P2,qr code with logo in middle,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,existing,
+P2,qr code with logo generator free,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,existing,
 P3,google review qr code,use-case,commercial,n/a,medium,Google Autocomplete measured 19 Dec 2026,/qr-code-for-google-reviews,missing,Many searchers want a physical stand/plaque - state download-only
 P3,menu qr code,use-case,commercial,n/a,medium,Google Autocomplete measured 19 Dec 2026,/menu-qr-code,missing,"Autocomplete includes 'rant' - address fatigue, position editable link"
 P3,qr code for wedding pictures,use-case,info,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-for-wedding-photos,missing,"Seasonal/viral, good for links"
-P3,qr code for instagram,type,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/social-qr-code-generator,missing,We already support the type
+P3,qr code for instagram,type,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/social-qr-code-generator,existing,We already support the type
 P3,qr code for google form,type,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/url-qr-code-generator,existing,Cover in URL page examples
 P3,how to make a qr code,info,info,n/a,n/a,Google Autocomplete measured 19 Dec 2026,/blog/how-to-make-a-qr-code,missing,Semrush reports 135K for close variants
 P3,how to create a qr code,info,info,135000,n/a,Semrush US Aug 2026,/blog/how-to-make-a-qr-code,missing,
@@ -44,8 +44,17 @@ P3,why wont my qr code scan,info,info,n/a,low,Inferred from contrast/print rules
 P3,qr code size for print,info,info,n/a,low,Inferred,/blog/qr-code-size-for-print,missing,
 P3,qr code generator canva,alternative,comparison,n/a,high,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-vs-canva,missing,Lower priority than monkey
 P3,bitly qr code,alternative,comparison,n/a,high,Inferred from competitor set,/bitly-qr-code-alternative,missing,Attack metered destination edits
-P4,qr code generator with logo free,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,missing,
+P4,qr code generator with logo free,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,existing,
 P4,static qr code generator,objection,tool,n/a,medium,Inferred,/free-qr-code-generator-no-expiration,missing,
 P4,qr code generator google,head-variant,tool,n/a,high,Google Autocomplete measured 19 Dec 2026,/,existing,Google's own widget owns this - do not target
 P4,bar code scanner,adjacent,tool,14800,medium,Semrush US Aug 2026,out-of-scope,"Barcode, not QR - different tool"
 P4,scan barcode,adjacent,tool,6600,medium,Semrush US Aug 2026,out-of-scope,"Barcode, not QR"
+P3,text qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/text-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,email qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/email-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,phone qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/phone-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,sms qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/sms-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,location qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/location-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,social media qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/social-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,event qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/event-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,payment qr code generator,type,tool,n/a,low,"Not measured; added Dec 2026 for type parity with qrcode-monkey.com anchors",/payment-qr-code-generator,existing,"Volume unmeasured — do not quote a figure"
+P3,bitcoin qr code generator,type,tool,n/a,low,"Not measured; Monkey Bitcoin tab checked Dec 2026",/payment-qr-code-generator,existing,"Bitcoin carried in the payment page title/FAQs; no separate slug"

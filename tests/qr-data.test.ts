@@ -177,3 +177,41 @@ describe("Gradient contrast (weakest stop wins)", () => {
     assert.deepEqual(w, []);
   });
 });
+
+describe("Payment validation — real address formats", () => {
+  const ok = (address: string) =>
+    assert.deepEqual(validatePayload({ type: "payment", fields: { address, coin: "bitcoin" } }), {}, address);
+
+  test("SegWit and Taproot bc1 addresses are accepted (the placeholder invites them)", () => {
+    ok("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
+    ok("bc1p" + "q".repeat(58));
+    ok("bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
+  });
+
+  test("legacy, Litecoin, Ethereum and Solana raw addresses are accepted", () => {
+    ok("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
+    ok("ltc1" + "q".repeat(38));
+    ok("0x" + "a".repeat(40));
+    ok("7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU");
+    ok("https://buy.stripe.com/x");
+  });
+
+  test("nonsense is still rejected", () => {
+    for (const address of ["not an address", "bc1q", "0x1234", ""]) {
+      const errors = validatePayload({ type: "payment", fields: { address } });
+      assert.ok(Object.keys(errors).length > 0, `should reject ${address}`);
+    }
+  });
+
+  test("raw bc1 address gets the bitcoin: prefix", () => {
+    assert.equal(fmt("payment", { address: "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", coin: "bitcoin" }),
+      "bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
+  });
+});
+
+describe("Finder eye contrast", () => {
+  test("a pale eye ball is flagged even when the dots are fine", () => {
+    const w = contrastWarnings({ ...DEFAULT_STYLE, fg: "#000000", bg: "#ffffff", eyeBallColor: "#eeeeee" });
+    assert.ok(w.some((x) => /Low contrast/i.test(x) && x.includes("#eeeeee")), w.join(" | "));
+  });
+});

@@ -71,7 +71,12 @@ export function validatePayload(p: QrPayload): Record<string, string> {
       break;
     case "payment":
       req("address");
-      if (f.address && !/^(bitcoin:|ethereum:|solana:|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[0-9a-fA-F]{40})/.test(f.address.trim()))
+      // Accepts scheme URIs and https links outright (checked below in
+      // formatQrData), plus raw addresses: legacy BTC (1…/3…), SegWit/Taproot
+      // (bc1q…/bc1p…), legacy + SegWit Litecoin (L…/M…/ltc1…), Ethereum (0x…)
+      // and Solana base58 (32–44 chars). bc1… was missing, so the placeholder's
+      // own "bc1q…" example failed validation.
+      if (f.address && !/^(bitcoin:|ethereum:|solana:|litecoin:|https?:\/\/|bc1[qp][ac-hj-np-z02-9]{11,59}|ltc1[ac-hj-np-z02-9]{11,59}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|[LM][a-km-zA-HJ-NP-Z1-9]{26,33}|0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})/.test(f.address.trim()))
         e.address = "Enter a valid Bitcoin / crypto address or payment link";
       break;
   }
