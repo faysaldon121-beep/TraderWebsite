@@ -154,6 +154,9 @@ export default function HomePage() {
               <Link href="/qr-code-generator-with-logo" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
                 Codes with a logo in the middle <ArrowUpRight className="h-4 w-4" />
               </Link>
+              <Link href="/qr-code-monkey-alternative" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
+                Coming from QR Code Monkey? <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
           <ul className="mt-8 grid gap-px border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800 sm:grid-cols-2 lg:grid-cols-4">

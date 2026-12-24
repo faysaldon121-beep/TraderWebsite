@@ -23,6 +23,7 @@ const config: TypePageConfig = {
     { href: "/url-qr-code-generator", label: "URL" },
     { href: "/whatsapp-qr-code-generator", label: "WhatsApp" },
     { href: "/event-qr-code-generator", label: "Event" },
+    { href: "/qr-code-business-card", label: "Business card" },
   ],
   reading: ["why-wont-my-qr-code-scan", "do-qr-codes-expire"],
 };

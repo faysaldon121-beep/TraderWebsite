@@ -13,6 +13,7 @@ const COLS = [
       { href: "/whatsapp-qr-code-generator", label: "WhatsApp QR code" },
       { href: "/wifi-qr-code-generator", label: "Wi-Fi QR code" },
       { href: "/vcard-qr-code-generator", label: "vCard QR code" },
+      { href: "/qr-code-business-card", label: "Business card QR" },
       { href: "/location-qr-code-generator", label: "Location QR code" },
       { href: "/social-qr-code-generator", label: "Social media QR code" },
       { href: "/event-qr-code-generator", label: "Event QR code" },
@@ -26,6 +27,8 @@ const COLS = [
       { href: "/", label: "QR generator" },
       { href: "/scan", label: "QR scanner" },
       { href: "/bulk-qr-code-generator", label: "Generate in bulk" },
+      { href: "/qr-code-monkey-alternative", label: "QR Code Monkey alternative" },
+      { href: "/free-qr-code-generator-no-expiration", label: "No-expiration QR generator" },
     ],
   },
   {
