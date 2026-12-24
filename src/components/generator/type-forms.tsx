@@ -25,6 +25,10 @@ const Text = (p: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boole
   return <input {...rest} aria-invalid={invalid || undefined} className={`input ${invalid ? "border-red-400 focus:border-red-500 focus:ring-red-500/20" : ""} ${className || ""}`} />;
 };
 
+// No autoFocus on these fields, deliberately: focusing on mount scrolls the
+// field into view (hiding the page H1 on mobile), animates the focus ring
+// during load, and in a PageSpeed run it prevented any Largest Contentful
+// Paint from being recorded (hero scrolled away before observation).
 export default function TypeForm({ type, fields, errors, set }: Props) {
   const f = (k: string) => fields[k] || "";
   const change = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set({ [k]: e.target.value });
@@ -33,7 +37,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
     case "url":
       return (
         <Field label="Website URL" htmlFor="url" error={errors.url} hint="Include https:// — we'll validate it for you.">
-          <Text id="url" type="url" inputMode="url" placeholder="https://example.com" value={f("url")} onChange={change("url")} invalid={!!errors.url} autoFocus />
+          <Text id="url" type="url" inputMode="url" placeholder="https://example.com" value={f("url")} onChange={change("url")} invalid={!!errors.url} />
         </Field>
       );
     case "text":
@@ -46,7 +50,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
       return (
         <div className="space-y-3">
           <Field label="Recipient email" htmlFor="to" error={errors.to}>
-            <Text id="to" type="email" placeholder="hello@example.com" value={f("to")} onChange={change("to")} invalid={!!errors.to} autoFocus />
+            <Text id="to" type="email" placeholder="hello@example.com" value={f("to")} onChange={change("to")} invalid={!!errors.to} />
           </Field>
           <Field label="Subject (optional)" htmlFor="subject">
             <Text id="subject" placeholder="Hello!" value={f("subject")} onChange={change("subject")} />
@@ -59,14 +63,14 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
     case "phone":
       return (
         <Field label="Phone number" htmlFor="phone" error={errors.phone} hint="Scanners dial this number instantly.">
-          <Text id="phone" type="tel" inputMode="tel" placeholder="+1 555 123 4567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} autoFocus />
+          <Text id="phone" type="tel" inputMode="tel" placeholder="+1 555 123 4567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} />
         </Field>
       );
     case "sms":
       return (
         <div className="space-y-3">
           <Field label="Phone number" htmlFor="phone" error={errors.phone}>
-            <Text id="phone" type="tel" inputMode="tel" placeholder="+1 555 123 4567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} autoFocus />
+            <Text id="phone" type="tel" inputMode="tel" placeholder="+1 555 123 4567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} />
           </Field>
           <Field label="Message (optional)" htmlFor="message">
             <textarea id="message" rows={3} className="input" placeholder="Pre-filled SMS text" value={f("message")} onChange={change("message")} />
@@ -77,7 +81,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
       return (
         <div className="space-y-3">
           <Field label="WhatsApp number (with country code)" htmlFor="phone" error={errors.phone} hint="Digits only after the country code, e.g. +92 300 1234567.">
-            <Text id="phone" type="tel" inputMode="tel" placeholder="+92 300 1234567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} autoFocus />
+            <Text id="phone" type="tel" inputMode="tel" placeholder="+92 300 1234567" value={f("phone")} onChange={change("phone")} invalid={!!errors.phone} />
           </Field>
           <Field label="Pre-filled message (optional)" htmlFor="message">
             <textarea id="message" rows={3} className="input" placeholder="Hi! I'd like to know more about…" value={f("message")} onChange={change("message")} />
@@ -88,7 +92,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
       return (
         <div className="space-y-3">
           <Field label="Network name (SSID)" htmlFor="ssid" error={errors.ssid}>
-            <Text id="ssid" placeholder="MyHomeWiFi" value={f("ssid")} onChange={change("ssid")} invalid={!!errors.ssid} autoFocus />
+            <Text id="ssid" placeholder="MyHomeWiFi" value={f("ssid")} onChange={change("ssid")} invalid={!!errors.ssid} />
           </Field>
           <Field label="Password" htmlFor="password" hint="Leave blank for open networks.">
             <Text id="password" placeholder="••••••••" value={f("password")} onChange={change("password")} />
@@ -115,7 +119,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Field label="Full name" htmlFor="name" error={errors.name}>
-              <Text id="name" placeholder="Ada Lovelace" value={f("name")} onChange={change("name")} invalid={!!errors.name} autoFocus />
+              <Text id="name" placeholder="Ada Lovelace" value={f("name")} onChange={change("name")} invalid={!!errors.name} />
             </Field>
           </div>
           <Field label="Phone" htmlFor="vphone">
@@ -140,7 +144,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
     case "location":
       return (
         <Field label="Address or coordinates" htmlFor="query" error={errors.query} hint="Paste a Google Maps link, an address, or lat,lng (e.g. 24.8607,67.0011).">
-          <Text id="query" placeholder="Eiffel Tower, Paris" value={f("query")} onChange={change("query")} invalid={!!errors.query} autoFocus />
+          <Text id="query" placeholder="Eiffel Tower, Paris" value={f("query")} onChange={change("query")} invalid={!!errors.query} />
         </Field>
       );
     case "social":
@@ -152,7 +156,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
             </select>
           </Field>
           <Field label="Username or handle" htmlFor="handle" error={errors.handle} hint="Just the handle — no full URL needed.">
-            <Text id="handle" placeholder="@yourbrand" value={f("handle")} onChange={change("handle")} invalid={!!errors.handle} autoFocus />
+            <Text id="handle" placeholder="@yourbrand" value={f("handle")} onChange={change("handle")} invalid={!!errors.handle} />
           </Field>
         </div>
       );
@@ -160,7 +164,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
       return (
         <div className="space-y-3">
           <Field label="Event title" htmlFor="title" error={errors.title}>
-            <Text id="title" placeholder="Product launch" value={f("title")} onChange={change("title")} invalid={!!errors.title} autoFocus />
+            <Text id="title" placeholder="Product launch" value={f("title")} onChange={change("title")} invalid={!!errors.title} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Starts" htmlFor="start" error={errors.start}>
@@ -182,7 +186,7 @@ export default function TypeForm({ type, fields, errors, set }: Props) {
       return (
         <div className="space-y-3">
           <Field label="Crypto address or payment link" htmlFor="address" error={errors.address} hint="Bitcoin, Ethereum, Solana or any https payment page.">
-            <Text id="address" placeholder="bc1q… or https://buy.stripe.com/…" value={f("address")} onChange={change("address")} invalid={!!errors.address} autoFocus />
+            <Text id="address" placeholder="bc1q… or https://buy.stripe.com/…" value={f("address")} onChange={change("address")} invalid={!!errors.address} />
           </Field>
           <Field label="Coin (for raw addresses)" htmlFor="coin">
             <select id="coin" className="input" value={f("coin") || "bitcoin"} onChange={change("coin")}>

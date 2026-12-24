@@ -16,7 +16,9 @@ import { cn } from "@/lib/utils";
 // Heavy-ish QR renderer is client-only; skip SSR and show a skeleton.
 const QrPreview = dynamic(() => import("@/components/qr-preview"), {
   ssr: false,
-  loading: () => <div className="h-[344px] w-[344px] animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />,
+  // Static (no pulse animation): an infinitely animating placeholder that is
+  // replaced mid-load interferes with LCP observation in Lighthouse runs.
+  loading: () => <div aria-hidden className="h-[344px] w-[344px] rounded-lg bg-zinc-100 dark:bg-zinc-800" />,
 });
 
 const DEFAULTS: Record<QrType, Record<string, string>> = {
