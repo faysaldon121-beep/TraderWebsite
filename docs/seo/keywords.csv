@@ -1,10 +1,10 @@
 priority,keyword,cluster,intent,us_volume_monthly,kd,volume_source,target_url,status,notes
-P1,qr code monkey,alternative,comparison,49500,9,"DataForSEO via GH PR #424, Oct 2026",/qr-code-monkey-alternative,missing,"Autocomplete: free, reviews, reddit, pricing, safe, how long does it last"
-P1,qrcode monkey,alternative,comparison,22200,4,"DataForSEO via GH PR #424, Oct 2026",/qr-code-monkey-alternative,missing,"Same page, variant spelling"
-P1,qr monkey,alternative,comparison,11000,1-2,"Ahrefs via ahrefstop, Oct 2026",/qr-code-monkey-alternative,missing,Brand misspell
-P1,free qr code generator no expiration,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,missing,"Deep suggestion tree incl. reddit, no sign up, no ads; our core differentiator"
-P1,qr code generator no sign up,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,missing,H2/section on the objection page
-P1,qr code generator no ads,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,missing,Competitors show ads on free scans
+P1,qr code monkey,alternative,comparison,49500,9,"DataForSEO via GH PR #424, Oct 2026",/qr-code-monkey-alternative,existing,"Autocomplete: free, reviews, reddit, pricing, safe, how long does it last"
+P1,qrcode monkey,alternative,comparison,22200,4,"DataForSEO via GH PR #424, Oct 2026",/qr-code-monkey-alternative,existing,"Same page, variant spelling"
+P1,qr monkey,alternative,comparison,11000,1-2,"Ahrefs via ahrefstop, Oct 2026",/qr-code-monkey-alternative,existing,Brand misspell
+P1,free qr code generator no expiration,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,existing,"Deep suggestion tree incl. reddit, no sign up, no ads; our core differentiator"
+P1,qr code generator no sign up,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,existing,H2/section on the objection page
+P1,qr code generator no ads,objection,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/free-qr-code-generator-no-expiration,existing,Competitors show ads on free scans
 P1,qr code generator,head,tool,538000,90,Ahrefs US via ahrefstop Oct 2026 (Semrush: 1.83M-2.74M),/,existing,Not winnable near-term; TP/volume 0.69
 P2,free qr code generator,head-variant,tool,87000,high,Ahrefs via ahrefstop Oct 2026 (Semrush 135K),/,partial,H2 variant; do not create a competing canonical page
 P2,qr code generator free,head-variant,tool,63000,high,Ahrefs via ahrefstop Oct 2026,/,partial,Overlaps free qr code generator - one canonical
@@ -20,7 +20,7 @@ P2,qr code scanner from image,scanner,tool,8100,low-medium,Semrush US Aug 2026,/
 P2,qr code scanner online,scanner,tool,n/a,medium,Google Autocomplete measured 19 Dec 2026,/scan,partial,Desktop intent
 P2,qr code scanner for pc,scanner,tool,n/a,medium,Google Autocomplete measured 19 Dec 2026,/scan,missing,Section on /scan
 P2,qr code scanner,scanner,tool,201000,high,Semrush US Aug 2026,/scan,partial,Mobile app intent dominates; desktop subset only
-P2,qr code business card,type,tool,9900,19,"DataForSEO via GH PR #424, Oct 2026",/qr-code-business-card,missing,Distinct angle from vCard page
+P2,qr code business card,type,tool,9900,19,"DataForSEO via GH PR #424, Oct 2026",/qr-code-business-card,existing,Distinct angle from vCard page
 P2,wifi qr code,type,tool,2400,17,"DataForSEO via GH PR #424, Oct 2026",/wifi-qr-code-generator,existing,
 P2,wifi qr code generator,type,tool,2900,20,"DataForSEO via GH PR #424, Oct 2026",/wifi-qr-code-generator,existing,"+15 variants at ~2,900 each"
 P2,vcard qr code,type,tool,1000,3-6,"DataForSEO via GH PR #424, Oct 2026",/vcard-qr-code-generator,existing,Low KD - quick win
@@ -45,7 +45,7 @@ P3,qr code size for print,info,info,n/a,low,Inferred,/blog/qr-code-size-for-prin
 P3,qr code generator canva,alternative,comparison,n/a,high,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-vs-canva,missing,Lower priority than monkey
 P3,bitly qr code,alternative,comparison,n/a,high,Inferred from competitor set,/bitly-qr-code-alternative,missing,Attack metered destination edits
 P4,qr code generator with logo free,feature,tool,n/a,low,Google Autocomplete measured 19 Dec 2026,/qr-code-generator-with-logo,existing,
-P4,static qr code generator,objection,tool,n/a,medium,Inferred,/free-qr-code-generator-no-expiration,missing,
+P4,static qr code generator,objection,tool,n/a,medium,Inferred,/free-qr-code-generator-no-expiration,existing,
 P4,qr code generator google,head-variant,tool,n/a,high,Google Autocomplete measured 19 Dec 2026,/,existing,Google's own widget owns this - do not target
 P4,bar code scanner,adjacent,tool,14800,medium,Semrush US Aug 2026,out-of-scope,"Barcode, not QR - different tool"
 P4,scan barcode,adjacent,tool,6600,medium,Semrush US Aug 2026,out-of-scope,"Barcode, not QR"
